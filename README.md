@@ -130,8 +130,19 @@ reliability, maintainability, and clean architecture.
   </a>
   <img src="https://img.shields.io/badge/Oracle_Database-F80000?style=for-the-badge&logo=oracle&logoColor=white"/>
   <img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white"/>
-  <a href="https://github.com/temptation4/Redis-demo">
+</p>
+
+## ⚡ Caching
+
+<p>
+  <a href="https://temptation4.github.io/Redis-demo/caching-animated.html">
     <img src="https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white"/>
+  </a>
+  <a href="https://temptation4.github.io/Redis-demo/caching-animated.html">
+    <img src="https://img.shields.io/badge/Caching_Guide-Animated-FF4D6D?style=for-the-badge&logo=googlechrome&logoColor=white"/>
+  </a>
+  <a href="https://github.com/temptation4/Redis-demo">
+    <img src="https://img.shields.io/badge/Redis_Demo-Code-181717?style=for-the-badge&logo=github&logoColor=white"/>
   </a>
 </p>
 
