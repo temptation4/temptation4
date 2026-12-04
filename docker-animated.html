@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docker, Animated</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright, hands-on classroom explainer for developers
+   IDEA: a shipping port: the Dockerfile is the packing list, the image is the sealed container, the registry is the port, servers are the ships
+   PICTURE: build → ship → run pipeline with containers landing on staging and production servers
+   COLOUR and TYPE: Docker blue on deep harbour navy, one candy accent per topic band; Sora + DM Sans + JetBrains Mono
+   LAYOUT: hero pipeline, section links with a speed control, full-width coloured bands each holding a working demo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#141a2a,#eef2fb);--mute:light-dark(#525a70,#a6aec6);--card:light-dark(#ffffff,#181d2e);--line:light-dark(#e2e6ef,#2b3148);
+--dk:#2496ED;--teal:#06d6a0;--pink:#ff4d6d;--amber:#ffb703;--violet:#8338ec;--orange:#fb5607;--sky:#00b4d8;--hero:light-dark(#0b2a4a,#06172b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}h2{font-size:clamp(28px,4vw,42px)}h3{font-size:20px}p{max-width:72ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+.card{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 1px 0 var(--line),0 8px 24px light-dark(#0b2a4a14,#0006)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.wrap2{display:grid;gap:16px;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}@media(max-width:900px){.wrap2{grid-template-columns:1fr}}
+.btn{font:600 15px "DM Sans",sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--ink);color:var(--bg)}.btn.c{color:#fff}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.tabs button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em;overflow-wrap:anywhere;background:light-dark(#eef1f8,#262b40);padding:1px 6px;border-radius:6px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
+.fig{position:relative}.fig>svg{display:block;width:100%;height:auto}
+.term{background:#0d1117;color:#d6e4ff;font:500 13px/1.55 "JetBrains Mono",monospace;border-radius:14px;padding:12px 14px;height:250px;overflow:auto;white-space:pre-wrap}
+.term .ps{color:#58a6ff}.term .cmd{color:#e6edf3}.term .ok{color:#3fdc9c}.term .err{color:#ff7b8a}.term .dim{color:#8b949e}
+.log{min-height:52px;border-radius:14px;padding:12px 16px;display:flex;gap:10px;align-items:center;font-weight:500;background:var(--card)}.log i{width:12px;height:12px;border-radius:50%;flex:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tabs button{font:600 15px "DM Sans",sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--dk);background:transparent;color:var(--ink);cursor:pointer}.tabs button[aria-selected=true],.tabs button[aria-pressed=true]{background:var(--dk);color:#fff}
+.link{stroke:#ffffff40;stroke-width:3;fill:none;stroke-dasharray:6 8;animation:march 1.2s linear infinite}@keyframes march{to{stroke-dashoffset:-28}}
+.nl{font:700 16px Sora,sans-serif;text-anchor:middle}.ns{font:500 12px "DM Sans",sans-serif;text-anchor:middle;opacity:.9}
+.pl{font:700 12px "JetBrains Mono",monospace;fill:#fff;paint-order:stroke;stroke:#0009;stroke-width:4px}
+.node rect{transition:filter .3s}.node.hit rect{filter:drop-shadow(0 0 14px #06d6a0)}.node.miss rect{filter:drop-shadow(0 0 14px #ff4d6d)}
+.cbox{transform-box:fill-box;transform-origin:center;animation:pop .6s cubic-bezier(.2,1.5,.4,1) both}@keyframes pop{from{transform:scale(0);opacity:0}}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-family:Sora,sans-serif;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+
+<style>
+.hero{background:var(--hero);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 85% 0%,#2496ED55,transparent),radial-gradient(500px 280px at 5% 100%,#06d6a033,transparent);pointer-events:none}
+.hero .in{position:relative;display:grid;gap:24px;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}@media(max-width:880px){.hero .in{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(36px,5.5vw,60px)}.hero h1 span{color:#7cc4ff}.hero p{color:#d3e4f7}
+.bsr{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}.bsr span{padding:6px 14px;border-radius:999px;font-weight:700;background:#ffffff18}
+.heroFig{background:#ffffff0d;border-radius:22px;padding:10px}.hero .log{background:#ffffff12;color:#fff;margin-top:10px}
+</style>
+<header class="band hero"><div class="in">
+ <div>
+  <h1>Docker, <span>animated</span></h1>
+  <p>Docker is a tool that makes it easier to build, deploy and run applications using <b>containers</b>: lightweight, portable boxes that hold your app and everything it needs, so it runs the same on your laptop, on staging and in production.</p>
+  <div class="bsr"><span style="background:#ffb70333">1 · Build</span><span style="background:#8338ec44">2 · Ship</span><span style="background:#06d6a033">3 · Run</span></div>
+  <div class="row"><button class="btn c" style="background:var(--amber);color:#2a1f00" id="hB">docker build</button><button class="btn c" style="background:var(--violet)" id="hP">docker push</button><button class="btn c" style="background:#0a9f77" id="hD">pull &amp; run</button><button class="btn" style="background:#fff;color:#0b2a4a" id="hA">Play all</button></div>
+ </div>
+ <div><div class="fig heroFig"><svg id="hero" viewBox="0 0 780 310" role="img" aria-label="Docker workflow: Dockerfile to image to Docker Hub to staging and production servers"></svg></div>
+  <div class="log" id="hlog"><i style="background:var(--amber)"></i><span>Ready. Start with docker build.</span></div></div>
+</div></header>
+
+<style>.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}.nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1340px;margin:auto}.nav a{padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;background:light-dark(#f0f3f9,#1e2336)}.nav a:hover{background:var(--dk);color:#fff}
+.spd{display:flex;gap:4px;align-items:center;margin-left:auto;flex:none;font-weight:700;font-size:14px;padding-left:10px}.spd button{font:600 13px "DM Sans",sans-serif;min-height:38px;padding:6px 12px;border-radius:999px;border:0;background:light-dark(#f0f3f9,#1e2336);color:var(--ink);cursor:pointer}.spd button[aria-pressed=true]{background:var(--ink);color:var(--bg)}@media(max-width:900px){.nav{position:static}}</style>
+<nav class="nav"><div class="scroll">
+<a href="#bsr">Build · Ship · Run</a><a href="#why">Why Docker</a><a href="#vm">Containers vs VMs</a><a href="#arch">Architecture</a><a href="#dockerfile">Dockerfile &amp; layers</a><a href="#spring">Spring Boot</a><a href="#life">Container lifecycle</a><a href="#push">Docker Hub &amp; ECR</a><a href="#cheat">Cheat sheet</a>
+<span class="spd" id="spd">Speed <button data-s=".5">Slow</button><button data-s="1" aria-pressed="true">Normal</button><button data-s="1.8">Fast</button></span>
+</div></nav>
+
+<style>.b-bsr{background:light-dark(#e3f3ff,#0a1d33)}.bsrFig{border-radius:22px;overflow:hidden;box-shadow:0 20px 50px #0b2a4a33}
+.bsrI{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:-34px;position:relative}
+.bsrI div{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 18px;font:800 18px Sora,sans-serif;box-shadow:0 6px 18px #0b2a4a22;transition:transform .4s,background .4s,color .4s;border:3px solid transparent}
+.bsrI div.on{transform:translateY(-6px);color:#fff}.bsrI div.on svg{filter:brightness(0) invert(1)}.bsrI svg{width:34px;height:34px}
+.bsrL{font:700 15px "DM Sans",sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#0b2a4a88;stroke-width:4px}</style>
+<section class="band b-bsr" id="bsr"><div class="in">
+ <h2>Build · Ship · Run</h2>
+ <p>The whole idea of Docker in one loop: <b>build</b> your app into a container image, <b>ship</b> that same image anywhere, and <b>run</b> it the same way on every server.</p>
+ <div class="fig bsrFig" style="margin-top:14px"><svg id="bsrS" viewBox="0 0 1000 420" role="img" aria-label="A crane loads containers onto a cargo ship, the ship sails to a server, and the server runs them"></svg></div>
+ <div class="bsrI" id="bsrI">
+  <div data-c="#ffb703"><svg viewBox="0 0 34 34"><path d="M17 3 30 10 17 17 4 10Z" fill="#ffd166"/><path d="M4 10 17 17v14L4 24Z" fill="#ffb703"/><path d="M30 10 17 17v14l13-7Z" fill="#e09a00"/></svg>Build</div>
+  <div data-c="#2496ED"><svg viewBox="0 0 34 34"><rect x="2" y="9" width="30" height="18" rx="2" fill="#2496ED"/><path d="M8 12v12M13 12v12M18 12v12M23 12v12M28 12v12" stroke="#fff8" stroke-width="2"/></svg>Ship</div>
+  <div data-c="#0a9f77"><svg viewBox="0 0 34 34"><rect x="4" y="3" width="26" height="8" rx="2" fill="#0a9f77"/><rect x="4" y="13" width="26" height="8" rx="2" fill="#0a9f77"/><rect x="4" y="23" width="26" height="8" rx="2" fill="#0a9f77"/><circle cx="25" cy="7" r="2" fill="#b9f6d3"/><circle cx="25" cy="17" r="2" fill="#b9f6d3"/><circle cx="25" cy="27" r="2" fill="#b9f6d3"/></svg>Run</div>
+ </div>
+ <div class="row" style="justify-content:center;margin-top:16px"><div class="log" id="bsrLog" style="max-width:760px;flex:1"><i style="background:var(--dk)"></i><span>Scroll here to start the loop.</span></div><button class="btn" id="bsrBtn">Pause</button></div>
+</div></section>
+
+<style>.b-why{background:light-dark(#fff1f3,#2a121a)}.womm{background:light-dark(#f7f9ff,#12172a);border-radius:18px}
+.envt{font:700 15px Sora,sans-serif;fill:var(--ink)}.envr{font:500 13px "DM Sans",sans-serif;fill:var(--mute)}.envb{fill:var(--card);stroke:var(--line);stroke-width:2}
+.res{font:700 13px "DM Sans",sans-serif}.pk{font:700 12px "JetBrains Mono",monospace;fill:#fff;text-anchor:middle}</style>
+<section class="band b-why" id="why"><div class="in">
+ <h2>Why Docker? “It works on my machine!”</h2>
+ <p>Code that works on a developer’s laptop often breaks on the test or production server because the environment is different. Docker fixes this by shipping the app <b>together with</b> its runtime and libraries in one container, so every environment gets the exact same set of dependencies.</p>
+<style>.storyc{padding:14px}.storyFig{border-radius:18px;overflow:hidden}
+.sb{opacity:0;transition:opacity .3s;transform-box:fill-box;transform-origin:center}.sb.on{opacity:1;animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+.sbt{font:700 17px "DM Sans",sans-serif;fill:#1d2b3a;text-anchor:middle}.envs{font:700 13px "DM Sans",sans-serif;fill:#3b2410;text-anchor:middle}.blink{animation:blk .7s infinite}@keyframes blk{50%{opacity:.35}}
+.wave{animation:wv 3s linear infinite}@keyframes wv{to{transform:translateX(-120px)}}.badg{font:800 15px Sora,sans-serif;text-anchor:middle}
+.scrT{font:700 13px "DM Sans",sans-serif;text-anchor:middle}.chipT{font:700 12px "JetBrains Mono",monospace;fill:#fff;text-anchor:middle}.shake{animation:shk .4s 3}@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}</style>
+ <div class="card storyc" style="margin-top:16px">
+  <div class="fig storyFig"><svg id="story" viewBox="0 0 1000 470" role="img" aria-label="Animated story: code works on the developer's machine, fails on the tester's, then Docker builds, ships and runs it everywhere"></svg></div>
+  <div class="row" style="margin-top:12px"><div class="tabs" id="stBtns" style="margin:0"><button data-m="without" aria-pressed="false" style="border-color:var(--pink)">Without Docker</button><button data-m="with" aria-pressed="false" style="border-color:#0a9f77">With Docker</button><button data-m="all" aria-pressed="false">Full story</button></div><div class="log" id="stCap" style="flex:1 1 320px;background:light-dark(#eef6ff,#14203a)"><i style="background:var(--dk)"></i><span>Press play: a developer, a tester, and the most famous excuse in software.</span></div></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <div class="tabs" id="wTabs"><button aria-selected="true" data-m="0">Without Docker: ship only app.jar</button><button aria-selected="false" data-m="1">With Docker: ship a container</button></div>
+  <div class="fig womm"><svg id="womm" viewBox="0 0 900 330" role="img" aria-label="An app moving from developer laptop to testing to production"></svg></div>
+  <div class="row" style="margin-top:12px"><button class="btn c" style="background:var(--pink)" id="wPlay">Play</button><div class="log" id="wlog" style="flex:1 1 300px;background:light-dark(#fff6f7,#201622)"><i style="background:var(--pink)"></i><span>Choose a mode and press Play.</span></div></div>
+ </div>
+ <h3 style="margin-top:24px">Problems before Docker</h3>
+ <div class="grid">
+  <div class="card"><b style="color:var(--pink)">Dependency version mismatch</b><p>Java 17 on the laptop, Java 11 on the server; a library at 2.15 here and 2.9 there. Same code, different behaviour.</p></div>
+  <div class="card"><b style="color:var(--pink)">Corrupted libraries</b><p>A broken or half-installed library on one server causes failures nobody can reproduce locally.</p></div>
+  <div class="card"><b style="color:var(--pink)">Software upgrades</b><p>Upgrading the OS or a shared runtime on a server breaks other apps that depended on the old version.</p></div>
+  <div class="card"><b style="color:#0a9f77">The Docker answer</b><p>Put all required JARs and software in one container and run that same container in every environment.</p></div>
+ </div>
+</div></section>
+
+<style>.b-vm{background:light-dark(#eef6ff,#0f1a30)}
+.vmc{display:grid;gap:16px;grid-template-columns:1fr 1fr}@media(max-width:700px){.vmc{grid-template-columns:1fr}}
+.stk{display:flex;flex-direction:column-reverse;gap:6px}.stk .r{display:flex;gap:6px}.stk .r>div{flex:1}
+.bl{border-radius:10px;padding:10px;text-align:center;font-weight:700;color:#fff;font-size:14px;animation:fall .6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes fall{from{transform:translateY(-60px);opacity:0}}
+.race .r{display:grid;grid-template-columns:7em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:6px 0}.race .bar{height:18px;border-radius:9px;background:light-dark(#e8ecf4,#262b40);overflow:hidden}.race .bar i{display:block;height:100%;width:0}
+.race .t{text-align:right;font-weight:700;white-space:nowrap}</style>
+<section class="band b-vm" id="vm"><div class="in">
+ <h2>Containers vs virtual machines</h2>
+ <p>A virtual machine carries a whole <b>guest operating system</b> for every app. A container shares the <b>host’s OS kernel</b> through the Docker Engine and only packs the app plus its libraries, so it uses the host’s memory directly instead of a guest OS’s.</p>
+ <div class="row" style="margin:12px 0"><button class="btn c" style="background:var(--dk)" id="vmBuild">Build both stacks</button><button class="btn c" style="background:var(--violet)" id="vmRace">Start the boot race</button></div>
+ <div class="vmc">
+  <div class="card"><h3>Virtual machines</h3><div class="stk" id="vmS"></div></div>
+  <div class="card"><h3>Containers</h3><div class="stk" id="ctS"></div></div>
+ </div>
+ <div class="card race" style="margin-top:16px"><h3>Boot race: 3 apps each</h3><div id="race"></div><p style="font-size:14px;color:var(--mute)">Illustrative timing: a VM boots a full OS (often tens of seconds to minutes); a container starts a process on an already-running kernel (often about a second).</p></div>
+ <div class="card" style="margin-top:16px"><table class="stack"><thead><tr><th></th><th>Virtual machine</th><th>Container</th></tr></thead><tbody>
+  <tr><td><b>What it packs</b></td><td>Full guest OS + libraries + app</td><td>Libraries + app; shares host kernel</td></tr>
+  <tr><td><b>Size</b></td><td>Usually gigabytes</td><td>Usually megabytes to a few hundred MB</td></tr>
+  <tr><td><b>Start time</b></td><td>Seconds to minutes</td><td>Usually about a second</td></tr>
+  <tr><td><b>Isolation</b></td><td>Strong: separate kernel via hypervisor</td><td>Process-level: namespaces and cgroups</td></tr>
+  <tr><td><b>Best for</b></td><td>Running different OSes, strong isolation</td><td>Packaging and shipping apps, microservices</td></tr>
+ </tbody></table></div>
+</div></section>
+
+<style>.b-arch{background:light-dark(#f2edff,#1a1433)}.archFig{background:var(--hero);border-radius:22px;padding:10px}
+.at{font:700 14px Sora,sans-serif;fill:#fff;text-anchor:middle}.ac{font:600 12px "JetBrains Mono",monospace;fill:#06281f;text-anchor:middle}</style>
+<section class="band b-arch" id="arch"><div class="in">
+ <h2>Docker architecture: client, daemon, registry</h2>
+ <p>You type commands in the <b>client</b> (the <code>docker</code> CLI). It talks to the <b>Docker daemon</b> on the Docker host, which builds images and runs containers. Images are stored in a <b>registry</b> such as Docker Hub, a bit like Git for images: you push and pull them.</p>
+ <div style="display:grid;gap:16px;margin-top:14px">
+  <div><div class="fig archFig"><svg id="arch-svg" viewBox="0 0 900 340" role="img" aria-label="Docker client, host with daemon, images and containers, and registry"></svg></div>
+   <div class="log" id="alog" style="margin-top:10px"><i style="background:var(--violet)"></i><span>Run a command to see who does what.</span></div></div>
+  <div class="card"><h3>Try a command</h3>
+   <div class="row">
+    <button class="btn c" style="background:var(--amber);color:#2a1f00" data-a="build">docker build -t my-app:1.0 .</button>
+    <button class="btn c" style="background:var(--sky)" data-a="pull">docker pull nginx</button>
+    <button class="btn c" style="background:#0a9f77" data-a="run">docker run my-app:1.0</button>
+    <button class="btn c" style="background:var(--violet)" data-a="push">docker push temptation4/my-app</button>
+    <button class="btn c" style="background:var(--pink)" data-a="runx">docker run my-api (not built yet)</button>
+    <button class="btn" data-a="reset">Reset</button>
+   </div>
+   <p style="font-size:14px;color:var(--mute)">An <b>image</b> is the read-only template. A <b>container</b> is a running instance of an image; one image can start many containers.</p>
+  </div>
+ </div>
+</div></section>
+
+<style>.b-df{background:light-dark(#fff6e5,#271c0a)}
+.dfc{background:#0d1117;border-radius:14px;padding:12px;font:500 14px/1.6 "JetBrains Mono",monospace;color:#d6e4ff;margin:0}
+.dfc span{display:block;padding:1px 8px;border-radius:6px;transition:background .3s}.dfc span.on{background:var(--amber);color:#1d1d1d}.dfc .cm{color:#8b949e}
+.lyr{display:flex;flex-direction:column-reverse;gap:6px;min-height:230px;justify-content:flex-start}
+.ly{border-radius:12px;padding:12px 14px;color:#fff;font-weight:700;display:flex;justify-content:space-between;gap:10px;animation:fall .6s cubic-bezier(.2,1.3,.4,1) both}
+.ly small{font-weight:500;opacity:.9}.ly.cache{animation:cachep .8s}@keyframes cachep{40%{box-shadow:0 0 0 6px #06d6a088}}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.meta span{border:2px dashed var(--amber);border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px;animation:pop .5s both}</style>
+<section class="band b-df" id="dockerfile"><div class="in">
+ <h2>Dockerfile → image layers (and the build cache)</h2>
+ <p>Create a file named <code>Dockerfile</code> in your project root, at the same level as <code>pom.xml</code>. Each instruction adds a layer or a piece of metadata to the image. Docker caches layers, so when only your code changes, it rebuilds from the <code>COPY</code> line down and reuses everything above it.</p>
+ <div class="wrap2" style="margin-top:14px">
+  <div class="card"><pre class="dfc" id="dfc"></pre>
+   <div class="row" style="margin:12px 0"><button class="btn c" style="background:var(--orange)" id="dfB">docker build</button><button class="btn c" style="background:var(--violet)" id="dfC">Change Java code &amp; rebuild</button><button class="btn" id="dfR">Reset</button></div>
+   <div class="term" id="dfT"></div></div>
+  <div class="card"><h3>Image: my-springboot-app</h3><div class="lyr" id="lyr"></div><div class="meta" id="meta"></div>
+   <p style="font-size:14px;color:var(--mute)">Bottom = first instruction. Dashed tags are metadata (no files added). Green pulse = layer reused from cache.</p></div>
+ </div>
+</div></section>
+
+<style>.b-sp{background:light-dark(#e8fbf3,#0d2520)}
+#spSteps{counter-reset:s;list-style:none;padding:0;margin:0}#spSteps li{counter-increment:s;position:relative;padding:8px 8px 8px 44px;border-radius:10px;transition:background .3s}
+#spSteps li::before{content:counter(s);position:absolute;left:6px;top:8px;width:30px;height:30px;border-radius:50%;background:#0a9f77;color:#fff;font:700 14px Sora;display:grid;place-items:center}#spSteps li.on{background:light-dark(#d4f7e9,#173a30)}
+.pm label{font-weight:600;font-size:14px;display:grid;gap:4px}.pm input{font:16px "DM Sans",sans-serif;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:110px}
+.pmFig{background:var(--hero);border-radius:18px;padding:8px}</style>
+<section class="band b-sp" id="spring"><div class="in">
+ <h2>Run a Spring Boot app in Docker</h2>
+ <div class="wrap2">
+  <div class="card">
+   <ol id="spSteps"><li><b>Package the JAR</b>: <code>./mvnw clean package -DskipTests</code> (Gradle: <code>./gradlew bootJar</code>) creates <code>target/myapp.jar</code>.</li><li><b>Create a Dockerfile</b> in the project root.</li><li><b>Build the image</b>: <code>docker build -t my-springboot-app .</code></li><li><b>Run the container</b>: <code>docker run -p 8080:8080 my-springboot-app</code>, then open localhost:8080.</li><li><b>Check it</b>: <code>docker ps</code> and <code>docker logs &lt;container_id&gt;</code>.</li></ol>
+   <div class="row" style="margin:12px 0"><button class="btn c" style="background:#0a9f77" id="spRun">Run all 5 steps</button></div>
+   <div class="term" id="spT"></div>
+  </div>
+  <div style="display:grid;gap:16px;align-content:start">
+   <div class="card"><h3>HelloController.java</h3><pre class="dfc"><span>@RestController</span><span>public class HelloController {</span><span>  @GetMapping("/")</span><span>  public String hello() {</span><span>    return "Hello from Dockerized Spring Boot!";</span><span>  }</span><span>}</span></pre></div>
+   <div class="card pm"><h3>Port mapping: <code id="pmCmd">-p 8080:8080</code></h3>
+    <p style="margin-top:0;font-size:15px">The app listens on 8080 <b>inside</b> the container. <code>-p HOST:CONTAINER</code> opens a door from your machine into it.</p>
+    <div class="row"><label>Host port<input type="number" id="pmH" value="8080" min="1" max="65535"></label><label>Container port<input type="number" id="pmC" value="8080" min="1" max="65535"></label><button class="btn c" style="background:var(--dk);align-self:end" id="pmGo">Send request</button></div>
+    <div class="fig pmFig" style="margin-top:12px"><svg id="pm" viewBox="0 0 520 290" role="img" aria-label="Port mapping from browser to host port to container port"></svg></div>
+    <div class="log" id="pmLog" style="margin-top:10px;background:light-dark(#f2fbf7,#14241f)"><i style="background:var(--dk)"></i><span>Try changing the container port to 9090.</span></div>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<style>.b-life{background:light-dark(#e6f7fd,#0b1f2d)}.lfFig{background:var(--hero);border-radius:22px;padding:10px}
+.cmdb{display:flex;flex-wrap:wrap;gap:8px}.cmdb button{font:600 14px "JetBrains Mono",monospace;min-height:44px;padding:8px 14px;border-radius:12px;border:0;cursor:pointer;color:#fff}</style>
+<section class="band b-life" id="life"><div class="in">
+ <h2>Container lifecycle</h2>
+ <p>A container moves through states as you run commands. Click a command; if it is not allowed in the current state, Docker answers with an error, just like the real CLI.</p>
+ <div class="cmdb" style="margin:12px 0" id="lfB"></div>
+ <div style="display:grid;gap:16px">
+  <div><div class="fig lfFig"><svg id="lf" viewBox="0 0 960 270" role="img" aria-label="Container lifecycle state machine"></svg></div></div>
+  <div class="card"><div class="term" id="lfT" style="height:200px"></div>
+   <table style="margin-top:10px;font-size:14px"><tbody>
+    <tr><td><code>docker ps</code></td><td>List running containers (<code>-a</code> for all)</td></tr>
+    <tr><td><code>docker logs &lt;id&gt;</code></td><td>View logs from your app</td></tr>
+    <tr><td><code>docker exec -it &lt;id&gt; sh</code></td><td>Open a shell inside</td></tr>
+    <tr><td><code>docker images</code></td><td>List local images</td></tr>
+   </tbody></table></div>
+ </div>
+</div></section>
+
+<style>.b-push{background:light-dark(#fff0e6,#29170c)}.pushFig{background:var(--hero);border-radius:22px;padding:10px}
+.ups .r{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 7em;gap:10px;align-items:center;margin:6px 0;font-size:14px}.ups .bar{height:14px;border-radius:7px;background:light-dark(#eceef5,#262b40);overflow:hidden}.ups .bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .25s}
+.ups .st{font-weight:700;white-space:nowrap;text-align:right}#pSteps li{padding:4px 8px;border-radius:8px;transition:background .3s}#pSteps li.on{background:light-dark(#ffe2cf,#3a2414)}
+.pods{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.pod{flex:1 1 120px;border-radius:14px;padding:12px;background:light-dark(#eceef5,#262b40);font-weight:700;transition:background .5s,color .5s}.pod small{display:block;font-weight:500}.pod.run{background:#0a9f77;color:#fff}.pod.pull{background:var(--amber);color:#2a1f00}</style>
+<section class="band b-push" id="push"><div class="in">
+ <h2>Push your image to Docker Hub or AWS ECR</h2>
+ <p>To run your image on other machines (or in Kubernetes), push it to a registry. The steps are the same idea for both: log in, tag the image with the registry’s name, push, verify.</p>
+ <div class="tabs" id="pTabs"><button aria-selected="true" data-k="hub">Docker Hub</button><button aria-selected="false" data-k="ecr">AWS ECR</button></div>
+ <div class="wrap2">
+  <div><div class="fig pushFig"><svg id="psvg" viewBox="0 0 800 230" role="img" aria-label="Pushing an image from a laptop to a registry"></svg></div>
+   <div class="card ups" style="margin-top:12px"><div id="ups"></div></div></div>
+  <div class="card"><ol id="pSteps" style="padding-left:20px;margin:0 0 10px"></ol>
+   <div class="row" style="margin-bottom:10px"><button class="btn c" style="background:var(--orange)" id="pGo">Play all steps</button></div>
+   <div class="term" id="pT" style="height:220px"></div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Now use it in Kubernetes</h3>
+  <div class="wrap2"><pre class="dfc"><span class="cm"># deployment.yaml (excerpt)</span><span>spec:</span><span>  replicas: 3</span><span>  template:</span><span>    spec:</span><span>      containers:</span><span>        - name: myapp</span><span id="k8img">          image: your-username/myapp:latest</span></pre>
+   <div><button class="btn c" style="background:var(--dk)" id="k8Go">kubectl apply -f deployment.yaml</button><div class="pods" id="pods"></div></div></div>
+ </div>
+</div></section>
+
+<style>.cs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.cs h3{display:flex;gap:10px;align-items:center}.cs h3 i{width:14px;height:14px;border-radius:4px;flex:none}.cs pre{margin:0}</style>
+<section class="band" id="cheat"><div class="in">
+ <h2>Cheat sheet</h2>
+ <div class="cs">
+  <div class="card"><h3><i style="background:var(--amber)"></i>Build</h3><pre class="dfc"><span>./mvnw clean package -DskipTests</span><span>docker build -t myapp .</span><span>docker images</span></pre></div>
+  <div class="card"><h3><i style="background:#0a9f77"></i>Run &amp; inspect</h3><pre class="dfc"><span>docker run -p 8080:8080 myapp</span><span>docker run -d --name web myapp</span><span>docker ps -a</span><span>docker logs &lt;container_id&gt;</span><span>docker exec -it &lt;id&gt; sh</span></pre></div>
+  <div class="card"><h3><i style="background:var(--pink)"></i>Stop &amp; clean up</h3><pre class="dfc"><span>docker stop &lt;container_id&gt;</span><span>docker rm &lt;container_id&gt;</span><span>docker rmi myapp</span><span>docker system prune</span></pre></div>
+  <div class="card"><h3><i style="background:var(--violet)"></i>Docker Hub</h3><pre class="dfc"><span>docker login</span><span>docker tag myapp your-username/myapp:latest</span><span>docker push your-username/myapp:latest</span></pre></div>
+  <div class="card"><h3><i style="background:var(--orange)"></i>AWS ECR</h3><pre class="dfc"><span>aws configure</span><span>aws ecr create-repository --repository-name myapp --region us-east-1</span><span>aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin &lt;aws_account_id&gt;.dkr.ecr.us-east-1.amazonaws.com</span><span>docker tag myapp:latest &lt;aws_account_id&gt;.dkr.ecr.us-east-1.amazonaws.com/myapp:latest</span><span>docker push &lt;aws_account_id&gt;.dkr.ecr.us-east-1.amazonaws.com/myapp:latest</span></pre></div>
+  <div class="card"><h3><i style="background:var(--dk)"></i>Words to know</h3><p style="margin:0"><b>Dockerfile</b>: recipe. <b>Image</b>: read-only template built from it. <b>Container</b>: running instance of an image. <b>Registry</b>: store for images (Docker Hub, ECR). <b>Layer</b>: cached step of an image. <b>Port mapping</b>: <code>-p host:container</code>.</p></div>
+ </div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let SPEED=1;
+$('#spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SPEED=+b.dataset.s;$('#spd').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const NS='http://www.w3.org/2000/svg';
+const C={blue:'#2496ED',teal:'#06d6a0',green:'#0a9f77',pink:'#ff4d6d',amber:'#ffb703',violet:'#8338ec',orange:'#fb5607',sky:'#00b4d8'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function txt(p,x,y,s,cls,at={}){const t=mk('text',{x,y,class:cls,...at},p);t.textContent=s;return t}
+const sleep=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,120):ms/SPEED));
+function logTo(el,t,col){el.innerHTML=`<i style="background:${col}"></i><span>${esc(t)}</span>`}
+function ctrlPt(a,b,bend){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;return{x:mx-dy/L*bend,y:my+dx/L*bend}}
+function node(svg,id,n){const g=mk('g',{class:'node','data-id':id},svg);mk('rect',{x:n.x-(n.w||144)/2,y:n.y-30,width:n.w||144,height:60,rx:14,fill:n.color},g);
+ txt(g,n.x,n.y-3,n.label,'nl',{fill:n.ink||'#fff'});if(n.sub)txt(g,n.x,n.y+16,n.sub,'ns',{fill:n.ink||'#fff'});return g}
+function link(svg,a,b,bend=0){const p=ctrlPt(a,b,bend);mk('path',{d:`M${a.x},${a.y} Q${p.x},${p.y} ${b.x},${b.y}`,class:'link'},svg)}
+function move(svg,a,b,color,label,dur=800,bend=0){dur/=SPEED;return new Promise(res=>{if(reduce){res();return}
+ const g=mk('g',{},svg);const c=mk('circle',{r:10,fill:color,stroke:'#fff','stroke-width':3},g);const tx=txt(g,0,0,label||'','pl',{'text-anchor':'middle'});
+ const p=ctrlPt(a,b,bend),t0=performance.now();function f(n){const t=Math.min(1,(n-t0)/dur),u=-2*t+2,e=t<.5?2*t*t:1-u*u/2;
+  const x=(1-e)*(1-e)*a.x+2*(1-e)*e*p.x+e*e*b.x,y=(1-e)*(1-e)*a.y+2*(1-e)*e*p.y+e*e*b.y;c.setAttribute('cx',x);c.setAttribute('cy',y);tx.setAttribute('x',x);tx.setAttribute('y',y-16);
+  if(t<1)requestAnimationFrame(f);else{g.remove();res()}}requestAnimationFrame(f)})}
+function flash(svg,id,cls){const g=svg.querySelector(`[data-id="${id}"]`);if(!g)return;g.classList.add(cls);setTimeout(()=>g.classList.remove(cls),900/SPEED)}
+function tw(el,x0,y0,x1,y1,dur){return new Promise(res=>{if(reduce){el.setAttribute('transform',`translate(${x1},${y1})`);res();return}
+ const d=dur/SPEED,t0=performance.now();function f(n){const t=Math.min(1,(n-t0)/d),u=-2*t+2,e=t<.5?2*t*t:1-u*u/2;el.setAttribute('transform',`translate(${x0+(x1-x0)*e},${y0+(y1-y0)*e})`);if(t<1)requestAnimationFrame(f);else res()}requestAnimationFrame(f)})}
+function Term(el){let run=0;const add=(h,cls)=>{const d=document.createElement('div');d.className=cls||'';d.innerHTML=h;el.appendChild(d);el.scrollTop=1e9;return d};
+ return{reset(){run++;el.innerHTML='';return run},
+  async cmd(t,my){const d=add('<span class="ps">$</span> <span class="cmd"></span>');const sp=d.lastChild;for(const ch of t){if(my!==run)throw 0;sp.textContent+=ch;if(!reduce)await new Promise(r=>setTimeout(r,16/SPEED))}await sleep(250)},
+  async out(lines,cls,my){for(const l of lines){if(my!==run)throw 0;add(esc(l),cls);await sleep(170)}},
+  cur(){return run}}}
+const quiet=p=>p.catch(()=>{});
+
+/* HERO PIPELINE */
+const hs=$('#hero'),hl=$('#hlog');
+const HN={df:{x:80,y:150,label:'Dockerfile',sub:'the recipe',color:C.amber,ink:'#2a1f00',w:130},img:{x:265,y:150,label:'Image',sub:'my-app:1.0',color:C.blue,w:130},hub:{x:460,y:150,label:'Docker Hub',sub:'registry',color:C.violet,w:140},
+ stg:{x:680,y:66,label:'Staging',sub:'server',color:C.teal,ink:'#06281f',w:150},prd:{x:680,y:226,label:'Production',sub:'server',color:C.orange,w:150}};
+link(hs,HN.df,HN.img);link(hs,HN.img,HN.hub);link(hs,HN.hub,HN.stg);link(hs,HN.hub,HN.prd);
+const imgDim=mk('g',{},hs);for(const k in HN)node(hs,k,HN[k]);
+const shipG={stg:mk('g',{},hs),prd:mk('g',{},hs)};
+function ships(k,on){const g=shipG[k];g.innerHTML='';if(!on)return;const s=HN[k];for(let i=0;i<3;i++){const x=s.x-66+i*46,y=s.y+36;
+ const c=mk('g',{class:'cbox',style:`animation-delay:${i*.15/SPEED}s`},g);mk('rect',{x,y,width:40,height:24,rx:4,fill:C.blue,stroke:'#fff','stroke-width':2},c);for(let j=1;j<4;j++)mk('line',{x1:x+j*10,y1:y+4,x2:x+j*10,y2:y+20,stroke:'#ffffff88','stroke-width':2},c)}}
+let hRun=0,hState={built:false,pushed:false};
+async function hBuild(my){logTo(hl,'docker build -t my-app:1.0 . reads the Dockerfile and packs the app + Java runtime into an image.',C.amber);await move(hs,HN.df,HN.img,C.amber,'docker build');if(my!==hRun)return;flash(hs,'img','hit');hState.built=true}
+async function hPush(my){if(!hState.built){await hBuild(my);if(my!==hRun)return}logTo(hl,'docker push uploads the image to Docker Hub, a registry that works like Git for images.',C.violet);await move(hs,HN.img,HN.hub,C.violet,'docker push');if(my!==hRun)return;flash(hs,'hub','hit');hState.pushed=true}
+async function hDeploy(my){if(!hState.pushed){await hPush(my);if(my!==hRun)return}ships('stg',0);ships('prd',0);logTo(hl,'Staging and production both pull the same image, so they get exactly the same dependencies.',C.teal);
+ await Promise.all([move(hs,HN.hub,HN.stg,C.teal,'pull'),move(hs,HN.hub,HN.prd,C.teal,'pull')]);if(my!==hRun)return;ships('stg',1);ships('prd',1);await sleep(500);logTo(hl,'docker run starts containers from the image. Same image, same behaviour, everywhere.',C.teal)}
+let hAuto=false;
+$('#hB').onclick=()=>{hAuto=false;hBuild(++hRun)};$('#hP').onclick=()=>{hAuto=false;hPush(++hRun)};$('#hD').onclick=()=>{hAuto=false;hDeploy(++hRun)};
+$('#hA').onclick=async()=>{hAuto=!hAuto;$('#hA').textContent=hAuto?'Stop':'Play all';while(hAuto){const my=++hRun;hState={built:false,pushed:false};ships('stg',0);ships('prd',0);await hBuild(my);await sleep(400);await hPush(my);await sleep(400);await hDeploy(my);await sleep(2500);if(my!==hRun)break}};
+
+/* WORKS ON MY MACHINE */
+const ws=$('#womm'),wl=$('#wlog');let wMode=0,wRun=0;
+const ENV=[{n:'Developer laptop',x:20,os:'macOS',java:'Java 17',lib:'jackson 2.15'},{n:'Testing server',x:320,os:'Ubuntu 20.04',java:'Java 11',lib:'jackson 2.15',err:'UnsupportedClassVersionError'},{n:'Production server',x:620,os:'RHEL 8',java:'Java 17',lib:'jackson 2.9',err:'NoSuchMethodError'}];
+let resG=[],pkg=null;
+function wDraw(){ws.innerHTML='';resG=[];ENV.forEach((e,i)=>{mk('rect',{x:e.x,y:110,width:260,height:200,rx:16,class:'envb'},ws);txt(ws,e.x+16,140,e.n,'envt');
+ const rows=wMode?['OS: '+e.os,'Docker Engine ✓']:['OS: '+e.os,e.java,e.lib];rows.forEach((r,j)=>txt(ws,e.x+16,170+j*22,r,'envr'));
+ mk('rect',{x:e.x+148,y:160,width:100,height:84,rx:10,fill:'none',stroke:'var(--line)','stroke-dasharray':'5 5'},ws);txt(ws,e.x+198,206,'slot','envr',{'text-anchor':'middle',opacity:.6});
+ resG.push(mk('g',{},ws))});
+ pkg=mk('g',{},ws);if(wMode){mk('rect',{x:-55,y:-40,width:110,height:80,rx:8,fill:C.blue,stroke:'#fff','stroke-width':2},pkg);['app.jar','Java 17','jackson 2.15'].forEach((t,j)=>txt(pkg,0,-14+j*20,t,'pk'))}
+ else{mk('rect',{x:-45,y:-20,width:90,height:40,rx:8,fill:C.orange,stroke:'#fff','stroke-width':2},pkg);txt(pkg,0,5,'app.jar','pk')}
+ pkg.setAttribute('transform','translate(150,55)')}
+function wResult(i,ok,msg){const g=resG[i];g.innerHTML='';const e=ENV[i];const b=mk('g',{class:'cbox'},g);mk('rect',{x:e.x+12,y:262,width:236,height:36,rx:10,fill:ok?C.green:C.pink},b);txt(b,e.x+130,285,msg,'res',{fill:'#fff','text-anchor':'middle'})}
+$('#wTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wMode=+b.dataset.m;wRun++;$('#wTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));wDraw();logTo(wl,wMode?'The container carries app.jar + Java 17 + its libraries. Hosts only need Docker.':'Only app.jar is shipped; each server supplies its own Java and libraries.',wMode?C.blue:C.pink)});
+$('#wPlay').onclick=async()=>{const my=++wRun;wDraw();let px=150;
+ for(let i=0;i<3;i++){const e=ENV[i],cx=e.x+198;await tw(pkg,px,55,cx,55,900);if(my!==wRun)return;await tw(pkg,cx,55,cx,202,600);if(my!==wRun)return;
+  const ok=wMode||!e.err;wResult(i,ok,ok?(wMode?'✓ runs exactly the same':'✓ works on my machine'):'✕ '+e.err);
+  logTo(wl,ok?(i===0?'Works on the developer laptop.':`Works on ${e.n.toLowerCase()} too: it brought its own Java and libraries.`):`${e.n}: ${e.err}. The server has ${i===1?e.java:e.lib}, the app needs ${i===1?'Java 17':'jackson 2.15'}.`,ok?C.green:C.pink);
+  await sleep(1300);if(my!==wRun)return;await tw(pkg,cx,202,cx,55,500);px=cx}
+ logTo(wl,wMode?'Same container in every environment: no more “works on my machine”.':'Same code, three environments, two crashes. Now try “With Docker”.',wMode?C.green:C.pink)};
+wDraw();
+
+
+
+/* BUILD SHIP RUN */
+const bs=$('#bsrS');let bsOn=true,bsVis=false,bsLoop=false;
+const BCOL=['#ff4d6d','#ffb703','#06d6a0','#8338ec','#fb5607','#00b4d8','#2496ED','#ff8fab','#3a86ff'];
+const SLOT=[[-75,285],[-25,285],[25,285],[75,285],[-25,255],[25,255]];
+let BS={};
+function bsScene(){bs.innerHTML='';const df=mk('defs',{},bs);const lg=mk('linearGradient',{id:'bsky',x1:0,y1:0,x2:0,y2:1},df);mk('stop',{offset:0,'stop-color':'#3fa6ea'},lg);mk('stop',{offset:1,'stop-color':'#8fd0f7'},lg);
+ mk('rect',{x:0,y:0,width:1000,height:420,fill:'url(#bsky)'},bs);mk('circle',{cx:520,cy:70,r:30,fill:'#ffe08a'},bs);
+ [[260,60],[700,90]].forEach(([x,y])=>{mk('ellipse',{cx:x,cy:y,rx:44,ry:14,fill:'#ffffffcc'},bs);mk('ellipse',{cx:x+24,cy:y-8,rx:26,ry:12,fill:'#ffffffcc'},bs)});
+ mk('rect',{x:0,y:290,width:1000,height:130,fill:'#1f7fc0'},bs);
+ mk('path',{class:'wave',d:Array.from({length:20},(_,i)=>`${i?'':'M0,296 '}q30,-10 60,0`).join(' ')+' L1200,420 L0,420Z',fill:'#2b8fd0'},bs);
+ mk('rect',{x:0,y:270,width:170,height:30,fill:'#6c7a96'},bs);mk('rect',{x:0,y:300,width:170,height:120,fill:'#4f5b75'},bs);
+ mk('rect',{x:84,y:50,width:12,height:222,fill:'#ffb703'},bs);mk('rect',{x:60,y:44,width:360,height:12,fill:'#ffb703'},bs);mk('rect',{x:40,y:44,width:30,height:30,fill:'#3d4a6b'},bs);
+ BS.cable=mk('line',{x1:110,y1:56,x2:110,y2:200,stroke:'#2d3142','stroke-width':3},bs);BS.hook=mk('rect',{x:102,y:200,width:16,height:8,fill:'#2d3142'},bs);
+ txt(bs,85,320,'Build: dock','bsrL');
+ mk('rect',{x:840,y:250,width:160,height:50,fill:'#7cc47f'},bs);mk('rect',{x:840,y:300,width:160,height:120,fill:'#5a9a5d'},bs);
+ const rk=mk('g',{},bs);mk('rect',{x:862,y:96,width:110,height:156,rx:10,fill:'#2d3142'},rk);BS.leds=[];BS.units=[];
+ for(let i=0;i<4;i++){BS.units.push(mk('rect',{x:872,y:108+i*35,width:90,height:28,rx:4,fill:'#4a5068'},rk));BS.leds.push(mk('circle',{cx:950,cy:122+i*35,r:5,fill:'#6b7080'},rk))}
+ BS.rkT=txt(bs,917,86,'Server','bsrL');
+ BS.ship=mk('g',{transform:'translate(330,0)'},bs);mk('path',{d:'M-130,300 L130,300 L105,336 L-105,336Z',fill:'#e63946'},BS.ship);mk('rect',{x:-130,y:304,width:260,height:5,fill:'#fff'},BS.ship);
+ mk('rect',{x:100,y:258,width:26,height:42,rx:3,fill:'#fff'},BS.ship);mk('rect',{x:105,y:266,width:16,height:8,fill:'#7cc6f0'},BS.ship);
+ BS.boxes=[];BS.n=0}
+function bsBox(col){const g=mk('g',{},bs);mk('rect',{x:-23,y:-15,width:46,height:30,rx:3,fill:col,stroke:'#0004','stroke-width':2},g);for(let i=-14;i<=14;i+=7)mk('line',{x1:i,y1:-10,x2:i,y2:10,stroke:'#fff7','stroke-width':2},g);return g}
+function bsTw(el,pts,dur,onF){return new Promise(res=>{const segs=pts.length-1;if(reduce){const p=pts[segs];el.setAttribute('transform',`translate(${p[0]},${p[1]})`);onF&&onF(p[0],p[1]);res();return}
+ const d=dur/SPEED,t0=performance.now();(function f(n){const T=Math.max(0,Math.min(1,(n-t0)/d)),k=Math.min(segs-1,Math.floor(T*segs)),t=T*segs-k,e=t<.5?2*t*t:1-(-2*t+2)*(-2*t+2)/2;
+  const a=pts[k],b=pts[k+1],x=a[0]+(b[0]-a[0])*e,y=a[1]+(b[1]-a[1])*e;el.setAttribute('transform',`translate(${x},${y})`);onF&&onF(x,y);if(T<1)requestAnimationFrame(f);else res()})(t0)})}
+function cab(x,y){BS.cable.setAttribute('x1',x);BS.cable.setAttribute('x2',x);BS.cable.setAttribute('y2',y-15);BS.hook.setAttribute('x',x-8);BS.hook.setAttribute('y',y-19)}
+function bsStage(i,t){[...$('#bsrI').children].forEach((d,j)=>{const on=j===i;d.classList.toggle('on',on);d.style.background=on?d.dataset.c:'';d.style.borderColor=on?d.dataset.c:'transparent'});logTo($('#bsrLog'),t,['#ffb703','#2496ED','#0a9f77'][i]||'#2496ED')}
+const bsWait=async()=>{while(!bsOn||!bsVis)await new Promise(r=>setTimeout(r,200))};
+async function bsCycle(){bsScene();
+ bsStage(0,'BUILD: the crane packs each part of your app into containers and stacks them on the ship. Together they make one image.');
+ for(let i=0;i<SLOT.length;i++){await bsWait();const b=bsBox(BCOL[i]);const [sx,sy]=SLOT[i],tx=330+sx;
+  await bsTw(b,[[110,250],[110,110],[tx,110],[tx,sy]],900,cab);BS.ship.appendChild(b);b.setAttribute('transform',`translate(${sx},${sy})`);cab(110,200)}
+ await sleep(400);await bsWait();
+ bsStage(1,'SHIP: the same sealed containers sail to any server: a laptop, a test machine, the cloud. Nothing inside changes on the way.');
+ await bsTw(BS.ship,[[330,0],[700,0]],1800);await sleep(300);await bsWait();
+ bsStage(2,'RUN: the server starts containers from the image. Every light turns green: it runs exactly as it did when it was built.');
+ for(let i=0;i<4;i++){await bsWait();const b=bsBox(BCOL[5-i]);const [sx,sy]=SLOT[5-i];BS.ship.children[BS.ship.children.length-1].remove();
+  await bsTw(b,[[700+sx,sy],[700+sx,150],[917,122+i*35]],650);b.remove();BS.units[i].setAttribute('fill','#0a9f77');BS.leds[i].setAttribute('fill','#b9f6d3')}
+ BS.rkT.textContent='Running ✓';await sleep(1800)}
+$('#bsrBtn').onclick=()=>{bsOn=!bsOn;$('#bsrBtn').textContent=bsOn?'Pause':'Play'};
+const ioBs=new IntersectionObserver(es=>{bsVis=es[0].isIntersecting;if(bsVis&&!bsLoop){bsLoop=true;(async()=>{while(true)await bsCycle()})()}},{threshold:.3});ioBs.observe(bs);bsScene();
+/* STORY: IT WORKED ON MY SYSTEM */
+const st=$('#story'),stCap=$('#stCap');let stRun=0,SS={};
+const SMILE='M-8,217 Q0,226 8,217',FROWN='M-8,225 Q0,216 8,225',FLAT='M-7,221 L7,221';
+function guy(x,o){const g=mk('g',{transform:`translate(${x},0)`},st);const d=o.dir;
+ mk('rect',{x:-26,y:252,width:52,height:66,rx:12,fill:'#5b6178'},g);mk('rect',{x:-4,y:316,width:8,height:56,fill:'#3d4252'},g);mk('rect',{x:-22,y:368,width:44,height:6,rx:3,fill:'#3d4252'},g);
+ mk('rect',{x:-22,y:232,width:44,height:66,rx:16,fill:o.shirt},g);
+ mk('path',{d:`M${-6*d},248 Q${-28*d},284 ${-60*d},288`,stroke:o.shirt,'stroke-width':12,fill:'none','stroke-linecap':'round'},g);mk('circle',{cx:-62*d,cy:288,r:6,fill:'#f2c094'},g);
+ if(o.long)mk('path',{d:'M-27,236 Q-34,196 -18,184 Q0,170 18,184 Q34,196 27,236 Q22,222 21,206 Q0,196 -21,206 Q-22,222 -27,236Z',fill:o.hair},g);
+ mk('circle',{cx:0,cy:208,r:23,fill:'#f2c094'},g);
+ mk('path',{d:o.long?'M-23,206 Q-20,182 0,183 Q20,182 23,206 Q8,190 -23,206Z':'M-23,204 Q-22,180 0,181 Q22,180 23,204 Q6,192 -23,204Z',fill:o.hair},g);
+ mk('circle',{cx:-8,cy:208,r:3,fill:'#222'},g);mk('circle',{cx:8,cy:208,r:3,fill:'#222'},g);
+ if(o.glasses){mk('circle',{cx:-8,cy:208,r:7,fill:'none',stroke:'#333','stroke-width':2},g);mk('circle',{cx:8,cy:208,r:7,fill:'none',stroke:'#333','stroke-width':2},g);mk('line',{x1:-1,y1:208,x2:1,y2:208,stroke:'#333','stroke-width':2},g)}
+ const mouth=mk('path',{d:FLAT,stroke:'#7a3b2e','stroke-width':3,fill:'none','stroke-linecap':'round'},g);
+ txt(g,0,168,o.name,'envs',{fill:'#1d2b3a'});return{g,mouth}}
+function desk(x0,w,l1,l2){mk('rect',{x:x0-6,y:294,width:w+12,height:10,rx:3,fill:'#a86f3c'},st);mk('rect',{x:x0,y:304,width:w,height:68,rx:4,fill:'#c8925a'},st);
+ return[txt(st,x0+w/2,330,l1,'envs'),txt(st,x0+w/2,352,l2,'envs')]}
+function mon(x0){const g=mk('g',{},st);mk('rect',{x:x0+56,y:284,width:18,height:12,fill:'#2d3142'},g);mk('rect',{x:x0+38,y:292,width:54,height:5,rx:2,fill:'#2d3142'},g);
+ mk('rect',{x:x0,y:194,width:130,height:92,rx:8,fill:'#2d3142'},g);const scr=mk('rect',{x:x0+8,y:202,width:114,height:76,rx:4,fill:'#cfd8e3'},g);
+ const t=txt(g,x0+65,245,'','scrT',{fill:'#1d2b3a'});return{g,scr,t}}
+function bub(cx,cy,w,h,lines,tx,ty,col){const g=mk('g',{class:'sb'},st);mk('path',{d:`M${cx-14},${cy+h/2-14} L${tx},${ty} L${cx+18},${cy+h/2-10}Z`,fill:col},g);
+ mk('ellipse',{cx,cy,rx:w/2,ry:h/2,fill:col},g);lines.forEach((l,i)=>txt(g,cx,cy-(lines.length-1)*11+i*22+6,l,'sbt'));return g}
+function chip(t,col,x,y){const g=mk('g',{transform:`translate(${x},${y})`},st);mk('rect',{x:-44,y:-15,width:88,height:30,rx:8,fill:col,stroke:'#fff','stroke-width':2},g);txt(g,0,5,t,'chipT');return g}
+function box(x,y){const g=mk('g',{transform:`translate(${x},${y})`,class:'cbox'},st);mk('rect',{x:-48,y:-30,width:96,height:60,rx:4,fill:'#2496ED',stroke:'#0b4f8a','stroke-width':3},g);
+ for(let i=-36;i<=36;i+=12)mk('line',{x1:i,y1:-24,x2:i,y2:24,stroke:'#ffffff66','stroke-width':3},g);
+ const door=mk('g',{style:'opacity:0;transition:opacity .4s'},g);mk('rect',{x:-48,y:-30,width:96,height:60,rx:4,fill:'#1b6fbf',stroke:'#0b4f8a','stroke-width':3},door);txt(door,0,5,'my-app','chipT');
+ const lab=txt(g,0,48,'','envs',{fill:'#0b2a4a'});return{g,door,lab}}
+function arcTw(el,x0,y0,x1,y1,dur,h=90){return new Promise(res=>{if(reduce){el.setAttribute('transform',`translate(${x1},${y1})`);res();return}const d=dur/SPEED,t0=performance.now();
+ (function f(n){const t=Math.min(1,(n-t0)/d),e=t<.5?2*t*t:1-(-2*t+2)*(-2*t+2)/2;el.setAttribute('transform',`translate(${x0+(x1-x0)*e},${y0+(y1-y0)*e-Math.sin(Math.PI*e)*h})`);if(t<1)requestAnimationFrame(f);else res()})(t0)})}
+function stScene(){st.innerHTML='';const df=mk('defs',{},st);const lg=mk('linearGradient',{id:'skyg',x1:0,y1:0,x2:0,y2:1},df);mk('stop',{offset:0,'stop-color':'#bfe6ff'},lg);mk('stop',{offset:1,'stop-color':'#f4fbff'},lg);
+ mk('rect',{x:0,y:0,width:1000,height:470,fill:'url(#skyg)'},st);mk('circle',{cx:930,cy:60,r:28,fill:'#ffd166'},st);
+ [[120,70],[330,50],[620,80]].forEach(([x,y])=>{mk('ellipse',{cx:x,cy:y,rx:46,ry:16,fill:'#fff'},st);mk('ellipse',{cx:x+26,cy:y-8,rx:28,ry:14,fill:'#fff'},st)});
+ mk('rect',{x:0,y:372,width:1000,height:30,fill:'#7cc47f'},st);
+ mk('rect',{x:0,y:400,width:1000,height:70,fill:'#4fb3e8'},st);const wv=mk('path',{class:'wave',d:Array.from({length:20},(_,i)=>`${i?'':'M0,404 '}q30,-10 60,0`).join(' ')+' L1200,470 L0,470Z',fill:'#3a9fd6'},st);
+ const bd=[['Build',C.amber],['Ship',C.blue],['Run',C.green]];SS.badges=bd.map(([n,c],i)=>{const g=mk('g',{},st);const r=mk('rect',{x:398+i*92-40,y:18,width:84,height:36,rx:18,fill:'#ffffffcc',stroke:c,'stroke-width':3},g);const t=txt(g,398+i*92+2,42,n,'badg',{fill:c});return{r,t,c}});
+ SS.tEnv=desk(50,270,'Ubuntu · Java 11','library 2.9');SS.dEnv=desk(660,270,'macOS · Java 17','library 2.15');
+ SS.tMon=mon(70);SS.dMon=mon(800);
+ SS.tester=guy(270,{shirt:'#7cb5e8',hair:'#6b3e1f',glasses:1,dir:1,name:'Tester'});SS.dev=guy(730,{shirt:'#4fb3a8',hair:'#7a5230',long:1,dir:-1,name:'Developer'});
+ SS.tB=bub(170,100,230,104,['This code','does not work!'],240,178,'#7cc6f0');SS.dB=bub(820,100,250,104,['Well! It worked','on my system'],750,178,'#9fd8d3');
+ SS.tB2=bub(170,100,230,90,['It works here too!'],240,178,'#9be7c4');SS.dB2=bub(820,100,250,90,['Same container','everywhere!'],750,178,'#ffe08a');
+ SS.ship=mk('g',{transform:'translate(1160,404)'},st);mk('path',{d:'M-125,0 L125,0 L100,36 L-100,36Z',fill:'#e63946'},SS.ship);mk('rect',{x:-125,y:4,width:250,height:5,fill:'#fff'},SS.ship);
+ mk('rect',{x:-110,y:-46,width:36,height:46,rx:3,fill:'#fff'},SS.ship);mk('rect',{x:-104,y:-38,width:24,height:10,fill:'#7cc6f0'},SS.ship);mk('rect',{x:-66,y:-26,width:44,height:26,rx:2,fill:C.amber},SS.ship);mk('rect',{x:-66,y:-52,width:44,height:26,rx:2,fill:C.pink},SS.ship)}
+function scr(m,fill,t){m.scr.setAttribute('fill',fill);m.t.textContent=t}
+function show(b,on){b.classList.toggle('on',on)}
+function badge(i){SS.badges.forEach((b,j)=>{const on=j<=i;b.r.setAttribute('fill',on?b.c:'#ffffffcc');b.t.setAttribute('fill',on?'#fff':b.c)})}
+const cap=(t,c)=>logTo(stCap,t,c);
+async function story(mode='all'){const my=++stRun;stScene();const ok=()=>my===stRun;
+ document.querySelectorAll('#stBtns button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));
+ cap('The developer finishes a feature. It runs perfectly on her machine.',C.green);scr(SS.dMon,'#b9f6d3','✓ app running');SS.dev.mouth.setAttribute('d',SMILE);scr(SS.tMon,'#cfd8e3','waiting…');await sleep(1800);if(!ok())return;
+ if(mode!=='with'){
+ cap('Without Docker: she sends only the code (app.jar) to the tester.',C.orange);const jar=chip('app.jar',C.orange,865,240);await arcTw(jar,865,240,135,240,1800,120);jar.remove();if(!ok())return;
+ scr(SS.tMon,'#ffc9d2','✕ Exception!');SS.tMon.g.classList.add('shake');SS.tester.mouth.setAttribute('d',FROWN);show(SS.tB,1);cap('It crashes on the tester’s machine.',C.pink);await sleep(2200);if(!ok())return;
+ SS.dev.mouth.setAttribute('d',FLAT);show(SS.dB,1);cap('“Well! It worked on my system.” The classic answer.',C.violet);await sleep(2400);if(!ok())return;
+ cap('Why? Their machines are different: Java 17 vs Java 11, library 2.15 vs 2.9.',C.pink);[...SS.tEnv,...SS.dEnv].forEach(t=>{t.setAttribute('fill','#c1121f');t.classList.add('blink')});await sleep(3000);if(!ok())return;
+ if(mode==='without'){[...SS.tEnv,...SS.dEnv].forEach(t=>t.classList.remove('blink'));cap('Without Docker: same code, different machines, it breaks. Now press “With Docker”.',C.pink);return}
+ [...SS.tEnv,...SS.dEnv].forEach(t=>{t.classList.remove('blink');t.setAttribute('fill','#3b2410')});show(SS.tB,0);show(SS.dB,0);SS.tMon.g.classList.remove('shake')}
+ badge(0);cap('With Docker, step 1 · BUILD: pack the app, Java 17 and its libraries into one container image.',C.amber);
+ const bx=box(520,300);await sleep(600);for(const [t,c] of [['app.jar',C.orange],['Java 17',C.violet],['lib 2.15',C.sky]]){if(!ok())return;const ch=chip(t,c,790,330);await arcTw(ch,790,330,520,300,1100,70);ch.remove()}
+ bx.door.style.opacity=1;bx.lab.textContent='my-app image ✓';await sleep(1400);if(!ok())return;
+ badge(1);cap('Step 2 · SHIP: the same sealed container travels to the tester (and to staging and production).',C.blue);bx.lab.textContent='';
+ await tw(SS.ship,1160,404,580,404,2000);if(!ok())return;await arcTw(bx.g,520,300,600,374,900,40);if(!ok())return;
+ await Promise.all([tw(SS.ship,580,404,300,404,2600),tw(bx.g,600,374,320,374,2600)]);if(!ok())return;
+ badge(2);cap('Step 3 · RUN: the tester runs the container. It brings its own Java 17 and libraries.',C.green);
+ await arcTw(bx.g,320,374,450,342,1000,60);tw(SS.ship,300,404,-200,404,2400);bx.door.style.opacity=0;await sleep(500);
+ for(const [t,c] of [['app.jar',C.orange],['Java 17',C.violet],['lib 2.15',C.sky]]){if(!ok())return;const ch=chip(t,c,450,342);await arcTw(ch,450,342,135,240,800,60);ch.remove()}
+ SS.tMon.g.classList.remove('shake');scr(SS.tMon,'#b9f6d3','✓ app running');SS.tester.mouth.setAttribute('d',SMILE);SS.dev.mouth.setAttribute('d',SMILE);SS.tEnv[0].textContent='Ubuntu · Docker ✓';SS.tEnv[1].textContent='app brings Java 17 + libs';
+ show(SS.tB2,1);await sleep(900);show(SS.dB2,1);cap('With Docker: same container on every machine. No more “it worked on my system”.',C.green)}
+$('#stBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)story(b.dataset.m)});
+stScene();
+const ioSt=new IntersectionObserver(es=>{if(es[0].isIntersecting){ioSt.disconnect();if(!reduce)story()}},{threshold:.5});ioSt.observe(st);
+/* VM vs CONTAINERS */
+function stack(el,base,cols,col){el.innerHTML='';let d=0;const blk=(t,c,parent)=>{const b=document.createElement('div');b.className='bl';b.style.background=c;b.style.animationDelay=(d++*.18/SPEED)+'s';b.textContent=t;(parent||el).appendChild(b)};
+ base.forEach(([t,c])=>blk(t,c));const r=document.createElement('div');r.className='r';el.appendChild(r);
+ for(let i=0;i<3;i++){const cdiv=document.createElement('div');cdiv.className='stk';cdiv.style.gap='6px';r.appendChild(cdiv);cols(i).forEach(([t,c])=>blk(t,c,cdiv))}}
+function vmBuild(){stack($('#vmS'),[['Infrastructure','#5b6178'],['Host OS','#3d4a6b'],['Hypervisor','#8338ec']],i=>[['Guest OS','#b5179e'],['Bins/Libs','#00b4d8'],['App '+(i+1),'#2496ED']]);
+ stack($('#ctS'),[['Infrastructure','#5b6178'],['Host OS','#3d4a6b'],['Docker Engine','#fb5607']],i=>[['Bins/Libs','#00b4d8'],['App '+(i+1),'#2496ED']])}
+$('#vmBuild').onclick=vmBuild;
+const RACE=[['VM 1',C.violet,7.5,'~1 min'],['VM 2',C.violet,8.2,'~1 min'],['VM 3',C.violet,7.9,'~1 min'],['Container 1',C.blue,.7,'~1 s'],['Container 2',C.blue,.8,'~1 s'],['Container 3',C.blue,.6,'~1 s']];
+$('#race').innerHTML=RACE.map(([n,c],i)=>`<div class="r"><span>${n}</span><div class="bar"><i id="rb${i}" style="background:${c}"></i></div><span class="t" id="rt${i}">–</span></div>`).join('');
+let raceRun=0;$('#vmRace').onclick=()=>{const my=++raceRun;const t0=performance.now();RACE.forEach((r,i)=>{$('#rb'+i).style.width='0';$('#rt'+i).textContent='booting…'});
+ (function f(n){if(my!==raceRun)return;const el=(n-t0)/1000*SPEED*2;let all=true;RACE.forEach((r,i)=>{const p=Math.min(1,el/r[2]);$('#rb'+i).style.width=p*100+'%';if(p>=1)$('#rt'+i).textContent='ready '+r[3];else all=false});if(!all)requestAnimationFrame(f)})(t0)};
+const ioVm=new IntersectionObserver(es=>{if(es[0].isIntersecting){vmBuild();ioVm.disconnect()}},{threshold:.2});ioVm.observe($('#vmS'));
+
+/* ARCHITECTURE */
+const as=$('#arch-svg'),al=$('#alog');
+const AP={cli:{x:200,y:150},dmn:{x:440,y:78},img:{x:355,y:235},ctr:{x:530,y:235},reg:{x:690,y:150}};
+let AS;function aReset(){AS={images:['eclipse-temurin:17'],ctrs:[],reg:['nginx','redis','ubuntu','eclipse-temurin:17'],n:0};aDraw()}
+function aDraw(){as.innerHTML='';
+ mk('rect',{x:20,y:60,width:180,height:180,rx:16,fill:C.amber},as);txt(as,110,92,'Client','at',{fill:'#2a1f00'});txt(as,110,114,'docker CLI','ns',{fill:'#2a1f00'});
+ ['docker build','docker pull','docker run','docker push'].forEach((t,i)=>txt(as,110,148+i*22,t,'ac',{fill:'#2a1f00'}));
+ mk('rect',{x:255,y:20,width:390,height:300,rx:18,fill:'#ffffff0c',stroke:'#ffffff40','stroke-dasharray':'6 6'},as);txt(as,450,312,'Docker host','at',{opacity:.8});
+ mk('rect',{x:365,y:50,width:150,height:56,rx:14,fill:C.violet},as);txt(as,440,75,'Docker daemon','at');txt(as,440,94,'dockerd','ns',{fill:'#fff'});
+ const box=(x,t,arr,col,ink)=>{mk('rect',{x,y:130,width:160,height:170,rx:14,fill:'#ffffff14'},as);txt(as,x+80,154,t,'at');arr.slice(-5).forEach((s,i)=>{const g=mk('g',{class:s.fresh?'cbox':''},as);mk('rect',{x:x+10,y:166+i*25,width:140,height:20,rx:6,fill:s.col||col},g);txt(g,x+80,180+i*25,s.n||s,'ac',{fill:ink})})};
+ box(275,'Images',AS.images,C.teal,'#06281f');box(450,'Containers',AS.ctrs,C.green,'#fff');
+ mk('rect',{x:690,y:40,width:190,height:260,rx:16,fill:C.blue},as);txt(as,785,70,'Registry','at');txt(as,785,90,'Docker Hub','ns',{fill:'#fff'});
+ AS.reg.slice(-8).forEach((s,i)=>{const g=mk('g',{class:s.fresh?'cbox':''},as);mk('rect',{x:705,y:104+i*24,width:160,height:19,rx:6,fill:'#ffffffdd'},g);txt(g,785,118+i*24,s.n||s,'ac',{fill:'#0b2a4a'})});
+ AS.images.forEach(x=>{if(x.fresh)x.fresh=0});AS.ctrs.forEach(x=>{if(x.fresh)x.fresh=0});AS.reg.forEach(x=>{if(x.fresh)x.fresh=0})}
+const nm=x=>x.n||x;const has=(a,n)=>a.some(x=>nm(x)===n);
+let aRun=0;
+const ACT={
+ build:async my=>{logTo(al,'Client sends the build to the daemon. The daemon reads the Dockerfile and builds a new image.',C.amber);await move(as,AP.cli,AP.dmn,C.amber,'build');if(my!==aRun)return;
+  await move(as,AP.dmn,AP.img,C.amber,'layers');if(!has(AS.images,'my-app:1.0'))AS.images.push({n:'my-app:1.0',fresh:1});aDraw();logTo(al,'New image my-app:1.0 is stored locally on the Docker host.',C.teal)},
+ pull:async my=>{logTo(al,'Client asks the daemon to pull nginx. The daemon downloads it from the registry.',C.sky);await move(as,AP.cli,AP.dmn,C.sky,'pull');if(my!==aRun)return;
+  await move(as,AP.dmn,AP.reg,C.sky,'GET nginx');if(my!==aRun)return;await move(as,AP.reg,AP.img,C.sky,'nginx',900,-40);if(!has(AS.images,'nginx'))AS.images.push({n:'nginx',fresh:1});aDraw();logTo(al,'nginx is now a local image, ready to run.',C.teal)},
+ run:async my=>{await move(as,AP.cli,AP.dmn,C.green,'run');if(my!==aRun)return;if(!has(AS.images,'my-app:1.0')){logTo(al,"Unable to find image 'my-app:1.0' locally. Build it first (or pull it).",C.pink);return}
+  logTo(al,'The daemon creates a container from the image and starts it.',C.green);await move(as,AP.img,AP.ctr,C.green,'start');AS.n++;AS.ctrs.push({n:'my-app #'+AS.n+' ● running',fresh:1});aDraw()},
+ push:async my=>{if(!has(AS.images,'my-app:1.0')){logTo(al,'An image does not exist locally with the tag my-app:1.0. Build it first.',C.pink);return}
+  logTo(al,'The daemon uploads the image layers to the registry.',C.violet);await move(as,AP.cli,AP.dmn,C.violet,'push');if(my!==aRun)return;await move(as,AP.img,AP.reg,C.violet,'upload',900,40);if(!has(AS.reg,'temptation4/my-app'))AS.reg.push({n:'temptation4/my-app',fresh:1});aDraw();logTo(al,'Now any machine can docker pull temptation4/my-app.',C.violet)},
+ runx:async my=>{await move(as,AP.cli,AP.dmn,C.pink,'run my-api');if(my!==aRun)return;logTo(al,"Not found locally, so the daemon tries the registry…",C.pink);await move(as,AP.dmn,AP.reg,C.pink,'GET my-api');if(my!==aRun)return;
+  logTo(al,"Error: pull access denied for my-api, repository does not exist. Build or push it first.",C.pink)},
+ reset:async()=>{aReset();logTo(al,'Reset.',C.violet)}};
+document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>ACT[b.dataset.a](++aRun)));
+aReset();
+
+/* DOCKERFILE LAYERS */
+const DF=[{c:'# Base image with Java 17',i:'FROM eclipse-temurin:17-jdk-alpine',L:'Base: Alpine Linux + JDK 17',s:'from Docker Hub',col:C.blue},{c:'# Set working directory inside the container',i:'WORKDIR /app',L:'Create /app',s:'tiny layer',col:C.sky},
+ {c:'# Copy JAR file into the container',i:'COPY target/myapp.jar app.jar',L:'app.jar',s:'your code',col:C.orange},{c:'# Expose port (optional, just for info)',i:'EXPOSE 8080',M:'EXPOSE 8080'},{c:'# Run the app',i:'ENTRYPOINT ["java", "-jar", "app.jar"]',M:'ENTRYPOINT java -jar app.jar'}];
+$('#dfc').innerHTML=DF.map((d,i)=>`<span class="cm">${esc(d.c)}</span><span id="dfl${i}">${esc(d.i)}</span>`).join('');
+const dfT=Term($('#dfT'));let dfBuilt=false,dfVer=1;
+function dfHl(i){DF.forEach((d,j)=>$('#dfl'+j).classList.toggle('on',j===i))}
+async function dfBuild(change){const my=dfT.reset();if(!dfBuilt){$('#lyr').innerHTML='';$('#meta').innerHTML=''}
+ if(change&&dfBuilt){dfVer++;await dfT.out(['# you edited HelloController.java and ran ./mvnw package again'],'dim',my)}
+ await dfT.cmd('docker build -t my-springboot-app .',my);await dfT.out(['Sending build context to Docker daemon'],'dim',my);
+ let broke=!dfBuilt;
+ for(let i=0;i<DF.length;i++){const d=DF[i];dfHl(i);await dfT.out([`Step ${i+1}/5 : ${d.i}`],'',my);
+  if(d.L){const ex=$('#ly'+i);if(change&&i===2)broke=true;
+   if(!broke&&ex){await dfT.out([' ---> Using cache'],'ok',my);ex.classList.remove('cache');void ex.offsetWidth;ex.classList.add('cache')}
+   else{await dfT.out([` ---> Running in ${Math.random().toString(16).slice(2,14)}`],'dim',my);if(ex)ex.remove();const el=document.createElement('div');el.className='ly';el.id='ly'+i;el.style.background=d.col;
+    el.innerHTML=`<span>${esc(d.L)}${i===2&&dfVer>1?' v'+dfVer:''}</span><small>${esc(d.s)}</small>`;const after=$('#ly'+(i+1));$('#lyr').insertBefore(el,after||null);await sleep(500)}}
+  else{if(!$('#mt'+i)){const m=document.createElement('span');m.id='mt'+i;m.textContent=d.M;$('#meta').appendChild(m)}await dfT.out([' ---> metadata only, no new files'],'dim',my)}
+  await sleep(250)}
+ dfHl(-1);await dfT.out([` ---> ${Math.random().toString(16).slice(2,14)}`,'Successfully tagged my-springboot-app:latest'],'ok',my);
+ if(change)await dfT.out(['Only the COPY layer (and everything after it) was rebuilt.'],'ok',my);dfBuilt=true}
+$('#dfB').onclick=()=>quiet(dfBuild(false));$('#dfC').onclick=()=>quiet(dfBuild(true));$('#dfR').onclick=()=>{dfT.reset();dfBuilt=false;dfVer=1;$('#lyr').innerHTML='';$('#meta').innerHTML='';dfHl(-1)};
+
+/* SPRING BOOT RUN */
+const spT=Term($('#spT'));const spHl=i=>[...$('#spSteps').children].forEach((li,j)=>li.classList.toggle('on',j===i));
+$('#spRun').onclick=()=>quiet((async()=>{const my=spT.reset();
+ spHl(0);await spT.cmd('./mvnw clean package -DskipTests',my);await spT.out(['[INFO] Building myapp 0.0.1-SNAPSHOT','[INFO] BUILD SUCCESS','created target/myapp.jar'],'ok',my);await sleep(500);
+ spHl(1);await spT.cmd('cat Dockerfile',my);await spT.out(DF.map(d=>d.i),'dim',my);await sleep(500);
+ spHl(2);await spT.cmd('docker build -t my-springboot-app .',my);await spT.out(DF.map((d,i)=>`Step ${i+1}/5 : ${d.i}`),'dim',my);await spT.out(['Successfully tagged my-springboot-app:latest'],'ok',my);await sleep(500);
+ spHl(3);await spT.cmd('docker run -p 8080:8080 my-springboot-app',my);await spT.out(['  .   ____          _','  :: Spring Boot ::','Tomcat started on port 8080 (http)','Started MyappApplication'],'ok',my);await spT.out(['(open http://localhost:8080 in your browser)'],'dim',my);await sleep(500);
+ spHl(4);await spT.cmd('docker ps',my);await spT.out(['CONTAINER ID   IMAGE               STATUS         PORTS','3f9a1c7e2b40   my-springboot-app   Up 12 seconds  0.0.0.0:8080->8080/tcp'],'',my);
+ await spT.cmd('docker logs 3f9a1c7e2b40',my);await spT.out(['Started MyappApplication'],'dim',my);await spT.cmd('curl localhost:8080',my);await spT.out(['Hello from Dockerized Spring Boot!'],'ok',my);spHl(-1)})());
+
+/* PORT MAPPING */
+const pm=$('#pm'),pl=$('#pmLog');let pmRun=0;
+function pmDraw(){const H=+$('#pmH').value||0,Cp=+$('#pmC').value||0;$('#pmCmd').textContent=`-p ${H}:${Cp}`;pm.innerHTML='';
+ mk('rect',{x:150,y:100,width:360,height:180,rx:16,fill:'#ffffff10',stroke:'#ffffff40','stroke-dasharray':'6 6'},pm);txt(pm,330,122,'Your machine (host)','at');
+ mk('rect',{x:300,y:140,width:200,height:126,rx:14,fill:'#2496ED33',stroke:C.blue,'stroke-width':2},pm);txt(pm,400,160,'Container','at');
+ node(pm,'br',{x:80,y:50,label:'Browser',sub:'localhost:'+H,color:C.amber,ink:'#2a1f00',w:130});
+ node(pm,'hp',{x:215,y:210,label:'port '+H,sub:'host',color:C.violet,w:100});
+ node(pm,'cp',{x:345,y:215,label:':'+Cp,sub:'mapped',color:Cp===8080?C.teal:C.pink,ink:Cp===8080?'#06281f':'#fff',w:70});
+ node(pm,'ap',{x:445,y:215,label:'App',sub:'listens :8080',color:C.green,w:90})}
+const PP={br:{x:80,y:80},hp:{x:215,y:210},cp:{x:345,y:215},ap:{x:445,y:215}};
+['#pmH','#pmC'].forEach(s=>$(s).addEventListener('input',pmDraw));
+$('#pmGo').onclick=async()=>{const my=++pmRun;pmDraw();const H=+$('#pmH').value,Cp=+$('#pmC').value;logTo(pl,`Browser opens http://localhost:${H}`,C.amber);
+ await move(pm,PP.br,PP.hp,C.amber,'GET /');if(my!==pmRun)return;await move(pm,PP.hp,PP.cp,C.violet,`→ :${Cp}`);if(my!==pmRun)return;
+ if(Cp!==8080){flash(pm,'cp','miss');logTo(pl,`Connection refused: nothing listens on port ${Cp} inside the container. The app is on 8080, so use “-p ${H}:8080”.`,C.pink);return}
+ await move(pm,PP.cp,PP.ap,C.teal,'');if(my!==pmRun)return;flash(pm,'ap','hit');await move(pm,PP.ap,PP.br,C.green,'Hello!',1100,-60);
+ logTo(pl,`It works: localhost:${H} on your machine → port 8080 in the container. “Hello from Dockerized Spring Boot!”`,C.green)};
+pmDraw();
+
+/* LIFECYCLE */
+const lf=$('#lf'),lfT=Term($('#lfT'));
+const LS={image:{x:80,y:135,label:'Image',sub:'my-app',color:C.blue},created:{x:270,y:135,label:'Created',sub:'',color:C.sky},running:{x:480,y:135,label:'Running',sub:'',color:C.green},
+ paused:{x:700,y:50,label:'Paused',sub:'frozen',color:C.amber,ink:'#2a1f00'},stopped:{x:700,y:220,label:'Exited',sub:'stopped',color:C.orange},removed:{x:885,y:135,label:'Removed',sub:'gone',color:'#5b6178',w:120}};
+[['image','created'],['created','running'],['running','paused',-20],['paused','running',-20],['running','stopped',20],['stopped','running',20],['stopped','removed']].forEach(([a,b,bd])=>link(lf,LS[a],LS[b],bd||0));
+for(const k in LS)node(lf,k,{...LS[k],w:LS[k].w||130});
+const tok=mk('circle',{r:13,fill:'#fff',stroke:C.pink,'stroke-width':5},lf);let lfS='image';tok.setAttribute('cx',LS.image.x);tok.setAttribute('cy',LS.image.y-44);
+function lfMark(){lf.querySelectorAll('.node').forEach(g=>g.style.filter=g.dataset.id===lfS?'drop-shadow(0 0 12px #fff8)':'grayscale(.7) brightness(.75)')}
+async function lfGo(to,bend){const a=LS[lfS],b=LS[to];const p0={x:a.x,y:a.y-44},p1={x:b.x,y:b.y-44};
+ if(!reduce){const t0=performance.now(),d=900/SPEED,cp=ctrlPt(p0,p1,bend||0);await new Promise(res=>{(function f(n){const t=Math.min(1,(n-t0)/d),e=t<.5?2*t*t:1-(-2*t+2)*(-2*t+2)/2;
+  tok.setAttribute('cx',(1-e)*(1-e)*p0.x+2*(1-e)*e*cp.x+e*e*p1.x);tok.setAttribute('cy',(1-e)*(1-e)*p0.y+2*(1-e)*e*cp.y+e*e*p1.y);if(t<1)requestAnimationFrame(f);else res()})(t0)})}
+ tok.setAttribute('cx',p1.x);tok.setAttribute('cy',p1.y);lfS=to;lfMark()}
+const LCMD=[['docker create my-app',C.sky,{image:['created']}],['docker run my-app',C.green,{image:['created','running']}],['docker pause app',C.amber,{running:['paused']}],['docker unpause app',C.amber,{paused:['running']}],
+ ['docker stop app',C.orange,{running:['stopped'],paused:['stopped']}],['docker start app',C.green,{created:['running'],stopped:['running']}],['docker rm app',C.pink,{stopped:['removed'],created:['removed']}],['reset',null,{}]];
+const LERR={'docker pause app':'Error: container is not running','docker unpause app':'Error: container is not paused','docker stop app':'(nothing to stop: container is not running)','docker start app':'Error: no such container or it is already running',
+ 'docker rm app':'Error: You cannot remove a running container. Stop it first (or use rm -f)','docker create my-app':'(a container already exists for this demo; press reset)','docker run my-app':'(a container already exists for this demo; press reset)'};
+const BND={'paused':-20,'running':0};
+$('#lfB').innerHTML=LCMD.map(([c,col],i)=>`<button data-i="${i}" style="background:${col||'#5b6178'}">${c}</button>`).join('');
+let lfBusy=false;
+$('#lfB').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||lfBusy)return;const [c,,tr]=LCMD[+b.dataset.i];
+ if(c==='reset'){lfS='image';tok.setAttribute('cx',LS.image.x);tok.setAttribute('cy',LS.image.y-44);lfMark();lfT.reset();return}
+ lfBusy=true;const my=lfT.cur();try{await lfT.cmd(c,my);if(lfS==='removed'&&tr.image){lfS='image';tok.setAttribute('cx',LS.image.x);tok.setAttribute('cy',LS.image.y-44);lfMark()}
+  const path=tr[lfS];
+  if(!path){await lfT.out([lfS==='removed'?'Error: No such container: app':LERR[c]],'err',my)}
+  else{for(const s of path){const bd=(lfS==='running'&&s==='paused')||(lfS==='paused'&&s==='running')?-20:(lfS==='running'&&s==='stopped')||(lfS==='stopped'&&s==='running')?20:(lfS==='created'&&s==='removed')?-90:0;await lfGo(s,bd)}
+   await lfT.out([c.includes('create')||c.includes('run ')?'a1b2c3d4e5f6':'app',`→ state: ${LS[lfS].label}`],'ok',my)}}catch(_){}lfBusy=false});
+lfMark();
+
+/* PUSH */
+const ps=$('#psvg'),pT=Term($('#pT'));let pk='hub',pRun=0;
+const PSTEP={hub:[['docker login',['Username: your-username','Password: ********','Login Succeeded'],'login'],['docker tag myapp your-username/myapp:latest',['(new name for the same image)'],'tag'],['docker push your-username/myapp:latest',[],'push'],['open https://hub.docker.com/repositories',['your-username/myapp   latest   Public'],'verify']],
+ ecr:[['aws configure',['AWS Access Key ID: ********','AWS Secret Access Key: ********','Default region name: us-east-1','Default output format: json'],'cfg'],['aws ecr create-repository --repository-name myapp --region us-east-1',['"repositoryUri": "123456789012.dkr.ecr.us-east-1.amazonaws.com/myapp"'],'repo'],
+  ['aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 123456789012.dkr.ecr.us-east-1.amazonaws.com',['Login Succeeded'],'login'],['docker tag myapp:latest 123456789012.dkr.ecr.us-east-1.amazonaws.com/myapp:latest',['(tagged with the ECR repository URI)'],'tag'],
+  ['docker push 123456789012.dkr.ecr.us-east-1.amazonaws.com/myapp:latest',[],'push'],['open the AWS ECR console',['myapp   latest   pushed just now'],'verify']]};
+const LAY=[['base: alpine',C.blue],['base: JDK 17',C.blue],['WORKDIR /app',C.sky],['app.jar',C.orange]];
+const PN={lap:{x:120,y:115,label:'Your laptop',sub:'',color:C.amber,ink:'#2a1f00',w:190},reg:{x:640,y:115,label:'Docker Hub',sub:'',color:C.blue,w:220}};
+function pDraw(){ps.innerHTML='';link(ps,PN.lap,PN.reg);PN.reg.label=pk==='hub'?'Docker Hub':'AWS ECR';PN.reg.color=pk==='hub'?C.blue:C.orange;PN.reg.sub=pk==='hub'?'hub.docker.com':'123456789012.dkr.ecr…';PN.lap.sub='image: myapp';
+ node(ps,'lap',PN.lap);node(ps,'reg',PN.reg);txt(ps,640,182,'','ns',{id:'regList',fill:'#fff'});
+ $('#pSteps').innerHTML=PSTEP[pk].map(s=>`<li><code>${esc(s[0].length>60?s[0].slice(0,57)+'…':s[0])}</code></li>`).join('');
+ $('#ups').innerHTML=LAY.map(([n],i)=>`<div class="r"><span>${n}</span><div class="bar"><i id="ub${i}"></i></div><span class="st" id="us${i}">waiting</span></div>`).join('')}
+function pSub(id,t){const n=ps.querySelector(`[data-id="${id}"] .ns`);if(n)n.textContent=t}
+$('#pTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pk=b.dataset.k;pRun++;pT.reset();$('#pTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));pDraw()});
+$('#pGo').onclick=()=>quiet((async()=>{const my=pT.reset(),r=++pRun;pDraw();const steps=PSTEP[pk],lis=[...$('#pSteps').children];
+ for(let i=0;i<steps.length;i++){lis.forEach((l,j)=>l.classList.toggle('on',j===i));const [c,out,kind]=steps[i];await pT.cmd(c,my);
+  if(kind==='login'){await move(ps,PN.lap,PN.reg,C.violet,'login');flash(ps,'reg','hit')}
+  if(kind==='tag')pSub('lap',pk==='hub'?'your-username/myapp:latest':'…ecr…/myapp:latest');
+  if(kind==='push'){await pT.out(['The push refers to repository ['+(pk==='hub'?'docker.io/your-username/myapp':'123456789012.dkr.ecr.us-east-1.amazonaws.com/myapp')+']'],'dim',my);
+   for(let j=0;j<LAY.length;j++){if(r!==pRun)return;$('#us'+j).textContent='pushing';const m=move(ps,PN.lap,PN.reg,LAY[j][1],LAY[j][0],900);for(let p=0;p<=100;p+=20){$('#ub'+j).style.width=p+'%';await sleep(120)}await m;$('#us'+j).textContent='✓ pushed';await pT.out([`${Math.random().toString(16).slice(2,14)}: Pushed`],'ok',my)}
+   await pT.out(['latest: digest: sha256:'+Math.random().toString(16).slice(2,18)+'…'],'ok',my);pSub('reg','myapp:latest ✓ stored')}
+  if(out.length)await pT.out(out,kind==='verify'||kind==='login'?'ok':'dim',my);await sleep(400)}
+ lis.forEach(l=>l.classList.remove('on'));$('#k8img').textContent='          image: '+(pk==='hub'?'your-username/myapp:latest':'123456789012.dkr.ecr.us-east-1.amazonaws.com/myapp:latest')})());
+pDraw();
+const podsEl=$('#pods');function pods(st){podsEl.innerHTML=[1,2,3].map(i=>`<div class="pod ${st[i-1]||''}">myapp-pod-${i}<small>${st[i-1]==='run'?'Running':st[i-1]==='pull'?'Pulling image…':'Pending'}</small></div>`).join('')}
+pods([]);let kRun=0;$('#k8Go').onclick=async()=>{const my=++kRun;pods([]);await sleep(400);for(let i=0;i<3;i++){const s=[];for(let j=0;j<3;j++)s.push(j<i?'run':j===i?'pull':'');pods(s);await sleep(900);if(my!==kRun)return}pods(['run','run','run'])};
+}
+</script>
+</body></html>
