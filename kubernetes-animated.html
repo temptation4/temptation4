@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kubernetes, Animated</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright, hands-on classroom explainer for developers
+   IDEA: a harbour master's control tower: the control plane watches every ship (node) and keeps the right number of crates (pods) afloat
+   PICTURE: a live cluster: control plane on the left, three worker nodes with pods that crash, heal and scale
+   COLOUR and TYPE: Kubernetes blue on deep navy, one candy accent per topic band; Sora + DM Sans + JetBrains Mono
+   LAYOUT: hero cluster demo, section links with speed control, full-width coloured bands each holding a working demo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#141a2a,#eef2fb);--mute:light-dark(#525a70,#a6aec6);--card:light-dark(#ffffff,#181d2e);--line:light-dark(#e2e6ef,#2b3148);
+--k8:#326CE5;--teal:#06d6a0;--pink:#ff4d6d;--amber:#ffb703;--violet:#8338ec;--orange:#fb5607;--sky:#00b4d8;--hero:light-dark(#10224d,#081430)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}h2{font-size:clamp(28px,4vw,42px)}h3{font-size:20px}p{max-width:72ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+.card{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 1px 0 var(--line),0 8px 24px light-dark(#10224d14,#0006)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.wrap2{display:grid;gap:16px;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}@media(max-width:900px){.wrap2{grid-template-columns:1fr}}
+.btn{font:600 15px "DM Sans",sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--ink);color:var(--bg)}.btn.c{color:#fff}
+.btn:focus-visible,input:focus-visible,.tabs button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em;overflow-wrap:anywhere;background:light-dark(#eef1f8,#262b40);padding:1px 6px;border-radius:6px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
+.fig{position:relative}.fig>svg{display:block;width:100%;height:auto}.dk{background:var(--hero);border-radius:22px;padding:10px}
+.term{background:#0d1117;color:#d6e4ff;font:500 13px/1.55 "JetBrains Mono",monospace;border-radius:14px;padding:12px 14px;height:250px;overflow:auto;white-space:pre-wrap}
+.term .ps{color:#58a6ff}.term .ok{color:#3fdc9c}.term .err{color:#ff7b8a}.term .dim{color:#8b949e}
+.code{background:#0d1117;border-radius:14px;padding:12px;font:500 13px/1.6 "JetBrains Mono",monospace;color:#d6e4ff;margin:0}.code span{display:block;padding:0 6px;border-radius:5px}.code .cm{color:#8b949e}
+.log{min-height:52px;border-radius:14px;padding:12px 16px;display:flex;gap:10px;align-items:center;font-weight:500;background:var(--card)}.log i{width:12px;height:12px;border-radius:50%;flex:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tabs button{font:600 15px "DM Sans",sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--k8);background:transparent;color:var(--ink);cursor:pointer}.tabs button[aria-selected=true]{background:var(--k8);color:#fff}
+.link{stroke:#ffffff40;stroke-width:3;fill:none;stroke-dasharray:6 8;animation:march 1.2s linear infinite}@keyframes march{to{stroke-dashoffset:-28}}
+.nl{font:700 15px Sora,sans-serif;text-anchor:middle}.ns{font:500 12px "DM Sans",sans-serif;text-anchor:middle;opacity:.9}
+.pl{font:700 12px "JetBrains Mono",monospace;fill:#fff;paint-order:stroke;stroke:#0009;stroke-width:4px}.wt{font:700 13px Sora,sans-serif;fill:#fff;text-anchor:middle}.st{font:600 11px "DM Sans",sans-serif;fill:#fff;text-anchor:middle}
+.node rect{transition:filter .3s}.node.hit rect{filter:drop-shadow(0 0 14px #06d6a0)}.node.miss rect{filter:drop-shadow(0 0 14px #ff4d6d)}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .55s cubic-bezier(.2,1.5,.4,1) both}@keyframes pop{from{transform:scale(0);opacity:0}}
+.die{transform-box:fill-box;transform-origin:center;animation:die .6s forwards}@keyframes die{to{transform:scale(.2) rotate(25deg);opacity:0}}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-family:Sora,sans-serif;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+
+<style>.hero{background:var(--hero);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 85% 0%,#326CE566,transparent),radial-gradient(500px 280px at 5% 100%,#06d6a033,transparent);pointer-events:none}
+.hero .in{position:relative;display:grid;gap:24px;grid-template-columns:minmax(0,4fr) minmax(0,8fr);align-items:center}@media(max-width:900px){.hero .in{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(36px,5.5vw,60px)}.hero h1 span{color:#8fb4ff}.hero p{color:#d3def7}.hero .log{background:#ffffff12;color:#fff;margin-top:10px}
+.hstat{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.hstat div{background:#ffffff14;border-radius:14px;padding:8px 14px}.hstat b{display:block;font:700 24px Sora,sans-serif}.hstat small{color:#c3cdea}</style>
+<header class="band hero"><div class="in">
+ <div>
+  <h1>Kubernetes, <span>animated</span></h1>
+  <p>Kubernetes is an open-source <b>container orchestration engine</b>. Docker runs one container; Kubernetes manages hundreds of them at runtime: deploying, scheduling, scaling, load balancing and healing them for you.</p>
+  <div class="hstat"><div><b id="hWant">3</b><small>desired pods</small></div><div><b id="hRun">0</b><small>running pods</small></div><div><b id="hHeal">0</b><small>self-heals</small></div></div>
+  <div class="row"><button class="btn c" style="background:#0a9f77" id="hUp">Scale up +1</button><button class="btn c" style="background:var(--violet)" id="hDown">Scale down −1</button><button class="btn c" style="background:var(--pink)" id="hKill">Crash a pod</button><button class="btn" style="background:#fff;color:#10224d" id="hTraffic">Send traffic</button></div>
+ </div>
+ <div><div class="fig dk" style="background:#ffffff0d"><svg id="hero" viewBox="0 0 900 360" role="img" aria-label="Kubernetes cluster with control plane and three worker nodes running pods"></svg></div>
+  <div class="log" id="hlog"><i style="background:var(--k8)"></i><span>The control plane keeps 3 pods running. Try crashing one.</span></div></div>
+</div></header>
+
+<style>.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}.nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1340px;margin:auto}.nav a{padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;background:light-dark(#f0f3f9,#1e2336)}.nav a:hover{background:var(--k8);color:#fff}
+.spd{display:flex;gap:4px;align-items:center;margin-left:auto;flex:none;font-weight:700;font-size:14px;padding-left:10px}.spd button{font:600 13px "DM Sans",sans-serif;min-height:38px;padding:6px 12px;border-radius:999px;border:0;background:light-dark(#f0f3f9,#1e2336);color:var(--ink);cursor:pointer}.spd button[aria-pressed=true]{background:var(--ink);color:var(--bg)}@media(max-width:900px){.nav{position:static}}</style>
+<nav class="nav"><div class="scroll">
+<a href="#story">The story</a><a href="#why">Why Kubernetes</a><a href="#blocks">Pod · Node · Cluster</a><a href="#deploy">Deployments</a><a href="#svc">Services</a><a href="#cfg">ConfigMap &amp; Secret</a><a href="#arch">Architecture</a><a href="#flows">Flow diagrams</a><a href="#mini">Minikube + Spring Boot</a><a href="#cheat">Cheat sheet</a>
+<span class="spd" id="spd">Speed <button data-s=".5">Slow</button><button data-s="1" aria-pressed="true">Normal</button><button data-s="1.8">Fast</button></span>
+</div></nav>
+
+<style>.b-story{background:light-dark(#eef1ff,#0d1230)}.stF{border-radius:18px;overflow:hidden}
+.sb{opacity:0;transition:opacity .3s;transform-box:fill-box;transform-origin:center}.sb.on{opacity:1;animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+.sbt{font:700 15px "DM Sans",sans-serif;fill:#1d2b3a;text-anchor:middle}.bxT{font:700 13px "DM Sans",sans-serif;fill:#fff;text-anchor:middle}.bxS{font:600 10px "JetBrains Mono",monospace;fill:#fff;text-anchor:middle}
+.zz{font:800 22px Sora,sans-serif;fill:#b8c7ff;animation:zz 1.6s ease-in-out infinite}@keyframes zz{50%{transform:translateY(-8px);opacity:.5}}.shk{animation:shk .4s 3}
+#stBtns button[aria-pressed=true]{background:var(--k8);color:#fff}</style>
+<section class="band b-story" id="story"><div class="in">
+ <h2>The story: 12 microservices and one tired engineer</h2>
+ <p>Your online shop is split into microservices: cart, orders, payment, search and more, each in its own container. Watch the same night play out twice: once managed <b>by hand</b>, once managed <b>by Kubernetes</b>.</p>
+ <div class="card" style="margin-top:14px;padding:14px">
+  <div class="fig stF"><svg id="ks" viewBox="0 0 1000 480" role="img" aria-label="Animated story: an engineer managing 12 microservices by hand versus Kubernetes managing them"></svg></div>
+  <div class="row" style="margin-top:12px"><div class="tabs" id="stBtns" style="margin:0"><button data-m="without" aria-pressed="false" style="border-color:var(--pink)">Without Kubernetes</button><button data-m="with" aria-pressed="false" style="border-color:#0a9f77">With Kubernetes</button><button data-m="all" aria-pressed="false">Full story</button></div>
+   <div class="log" id="ksCap" style="flex:1 1 320px;background:light-dark(#eef2ff,#141c40)"><i style="background:var(--k8)"></i><span>Press a button to start the night.</span></div></div>
+ </div>
+</div></section>
+
+<style>.b-why{background:light-dark(#fff1f3,#2a121a)}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:600px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ct{border-radius:14px;padding:12px;color:#fff;font-weight:700;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;transition:background .3s;cursor:pointer;border:0;font-family:inherit;text-align:left;font-size:15px}
+.ct small{font-weight:500;opacity:.9}.ct.down{background:var(--pink)!important;animation:shk .4s 2}.ct.heal{animation:healp .7s}@keyframes healp{40%{box-shadow:0 0 0 8px #06d6a088}}@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.feat{display:flex;flex-wrap:wrap;gap:8px}.feat span{border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;background:light-dark(#ffe1e6,#3a1a24)}.feat span.on{background:#0a9f77;color:#fff;transition:background .4s}</style>
+<section class="band b-why" id="why"><div class="in">
+ <h2>Why Kubernetes? Containers are easy to start, hard to manage</h2>
+ <p>Picture two Spring Boot microservices, each with its own database, talking through Kafka. Dockerize each one and you get containers 1 to 4. A real e-commerce site such as Walmart, Flipkart or Amazon runs many copies of each for availability and scale, and managing all of them <b>by hand</b> (deploying, scheduling, scaling, load balancing, rollback, monitoring) does not scale.</p>
+ <div class="card" style="margin-top:16px">
+  <div class="tabs" id="whyT" style="margin-top:0"><button aria-selected="true" data-m="0">Managed by hand</button><button aria-selected="false" data-m="1">Managed by Kubernetes</button></div>
+  <div class="cgrid" id="cgrid"></div>
+  <div class="row" style="margin-top:14px;gap:20px"><b>Availability: <span id="avail">100%</span></b><b>Containers down now: <span id="downN">0</span></b><span style="color:var(--mute)" id="whyHint">Containers crash at random. Click a red one to restart it yourself.</span></div>
+ </div>
+ <h3 style="margin-top:22px">What Kubernetes automates</h3>
+ <div class="feat" id="feat"></div>
+</div></section>
+
+<style>.b-blk{background:light-dark(#eef4ff,#0f1a30)}.lv{transition:opacity .6s,transform .6s;transform-box:fill-box;transform-origin:center}.lv.off{opacity:0;transform:scale(.85)}
+#blkSteps li{padding:8px 10px;border-radius:10px;transition:background .3s;cursor:pointer}#blkSteps li.on{background:light-dark(#dce7ff,#1c2a52)}</style>
+<section class="band b-blk" id="blocks"><div class="in">
+ <h2>Container → Pod → Node → Cluster</h2>
+ <div class="wrap2">
+  <div class="fig dk"><svg id="blk" viewBox="0 0 700 380" role="img" aria-label="Containers inside pods inside nodes inside a cluster"></svg></div>
+  <div class="card"><ol id="blkSteps" style="padding-left:20px;margin:0">
+   <li><b>Container</b>: your app packaged with Docker.</li>
+   <li><b>Pod</b>: the smallest unit in Kubernetes. It wraps one or more containers and gets <b>one IP address</b>, which is how pods talk to each other.</li>
+   <li><b>Node</b>: a virtual or physical machine that runs pods. One node can hold one pod or many.</li>
+   <li><b>Cluster</b>: a group of nodes managed together. A cluster can have one node or many.</li></ol>
+   <div class="row" style="margin-top:12px"><button class="btn c" style="background:var(--k8)" id="blkNext">Zoom out</button><button class="btn" id="blkPlay">Play all</button></div></div>
+ </div>
+</div></section>
+
+<style>.b-dep{background:light-dark(#e8fbf3,#0d2520)}
+.pods{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;min-height:120px}
+.pd{border-radius:14px;padding:12px;color:#fff;font-weight:700;cursor:pointer;border:0;font-family:inherit;text-align:left;font-size:15px;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;transition:background .4s}
+.pd small{display:block;font:500 12px "JetBrains Mono",monospace;opacity:.95}.pd.v1{background:var(--k8)}.pd.v2{background:var(--violet)}.pd.dead{background:var(--pink);animation:die .7s forwards}.pd.new{box-shadow:0 0 0 4px #06d6a0}
+.rc{font:700 22px Sora,sans-serif}</style>
+<section class="band b-dep" id="deploy"><div class="in">
+ <h2>Deployments, ReplicaSets and self-healing</h2>
+ <p>A <b>ReplicaSet</b> keeps a set number of pod replicas running at all times. A <b>Deployment</b> sits above it and adds rolling updates, rollbacks and scaling; it is the usual way to run stateless apps. If a pod dies, a new one replaces it, with a <b>new IP address</b>.</p>
+ <div class="wrap2" style="margin-top:14px">
+  <div class="card">
+   <div class="row" style="justify-content:space-between"><span class="rc">replicas: <span id="dRep">4</span> · running: <span id="dRun">0</span></span><span id="dVer" style="font-weight:700">image: my-app:1.0</span></div>
+   <p style="margin:6px 0 12px;color:var(--mute);font-size:14px">Click any pod to kill it.</p>
+   <div class="pods" id="dPods"></div>
+   <div class="row" style="margin-top:14px"><button class="btn c" style="background:#0a9f77" id="dUp">replicas +1</button><button class="btn c" style="background:var(--orange)" id="dDown">replicas −1</button><button class="btn c" style="background:var(--violet)" id="dRoll">Rolling update → 2.0</button><button class="btn" id="dBack">Rollback</button></div>
+  </div>
+  <div style="display:grid;gap:12px;align-content:start"><div class="term" id="dT" style="height:230px"></div>
+   <pre class="code"><span class="cm"># deployment.yaml</span><span>apiVersion: apps/v1</span><span>kind: Deployment</span><span>metadata:</span><span>  name: first-deployment</span><span>spec:</span><span id="yRep">  replicas: 4</span><span>  template:</span><span>    spec:</span><span>      containers:</span><span>        - name: my-app</span><span id="yImg">          image: my-app:1.0</span></pre></div>
+ </div>
+</div></section>
+
+<style>.b-svc{background:light-dark(#f2edff,#1a1433)}</style>
+<section class="band b-svc" id="svc"><div class="in">
+ <h2>Services: a stable name in front of changing pods</h2>
+ <p>The frontend pod talks to the backend pods. If it uses a pod’s <b>IP address</b> and that pod dies, the replacement gets a new IP and the frontend loses the connection. A <b>Service</b> gives the backend a stable DNS name and spreads traffic across healthy pods (load balancing).</p>
+ <div class="tabs" id="svT"><button aria-selected="true" data-m="0">Without a Service (talk by IP)</button><button aria-selected="false" data-m="1">With a Service (talk by DNS name)</button></div>
+ <div class="wrap2">
+  <div><div class="fig dk"><svg id="sv" viewBox="0 0 800 330" role="img" aria-label="Frontend pod calling backend pods directly or through a Service"></svg></div>
+   <div class="row" style="margin-top:10px"><button class="btn c" style="background:var(--k8)" id="svSend">Send 6 requests</button><button class="btn c" style="background:var(--pink)" id="svKill">Kill a backend pod</button></div>
+   <div class="log" id="svLog" style="margin-top:10px"><i style="background:var(--violet)"></i><span>Send requests, then kill a backend pod and send again.</span></div></div>
+  <div class="grid" style="grid-template-columns:1fr;align-content:start">
+   <div class="card"><b>Why use a Service?</b><p style="margin:.3em 0"><b>Stable networking</b> despite pods coming and going · <b>Load balancing</b> across pods · <b>Service discovery</b> by DNS name · <b>Decoupling</b> clients from pods, so scaling and updates are easy.</p></div>
+   <div class="card"><b>Service types</b><p style="margin:.3em 0"><code>ClusterIP</code> (default): reachable only inside the cluster. <code>NodePort</code>: opens a port on every node, used in the Minikube demo. <code>LoadBalancer</code>: asks the cloud for an external load balancer.</p></div>
+  </div>
+ </div>
+</div></section>
+
+<style>.b-cfg{background:light-dark(#fff6e5,#271c0a)}.cfgI{font:16px "JetBrains Mono",monospace;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.code .b64{white-space:pre-wrap;word-break:break-all}.warn{border-left:0;background:light-dark(#fff0c2,#3a2c0a);border-radius:14px;padding:14px 16px}</style>
+<section class="band b-cfg" id="cfg"><div class="in">
+ <h2>ConfigMaps and Secrets</h2>
+ <p>Both keep configuration <b>outside your code</b>, so the same image runs in every environment. A <b>ConfigMap</b> holds plain text settings; a <b>Secret</b> holds sensitive values such as passwords, secret keys and API keys.</p>
+ <div class="card" style="margin-top:14px"><label style="font-weight:700">Type a value: <input class="cfgI" id="cfgIn" value="mySuperPassword123"></label></div>
+ <div class="wrap2" style="margin-top:14px">
+  <div class="grid">
+   <div class="card"><h3 style="color:#0a9f77">ConfigMap</h3><pre class="code"><span>apiVersion: v1</span><span>kind: ConfigMap</span><span>metadata:</span><span>  name: app-config</span><span>data:</span><span>  APP_MODE: production</span><span id="cmV"></span></pre></div>
+   <div class="card"><h3 style="color:var(--orange)">Secret</h3><pre class="code"><span>apiVersion: v1</span><span>kind: Secret</span><span>metadata:</span><span>  name: app-secret</span><span>type: Opaque</span><span>data:</span><span id="scV" class="b64"></span></pre></div>
+  </div>
+  <div style="display:grid;gap:12px;align-content:start">
+   <div class="card"><b>Anyone can decode base64:</b><div class="term" id="cfgT" style="height:auto;min-height:90px;margin-top:8px"></div><button class="btn c" style="background:var(--orange);margin-top:10px" id="cfgDec">Decode the Secret</button></div>
+   <div class="warn"><b>⚠️ Security note</b><p style="margin:.3em 0">Secrets are only <b>base64 encoded</b>, not encrypted by default. Turn on <b>encryption at rest</b> and limit access with <b>RBAC</b>. Still prefer Secrets over ConfigMaps for sensitive data.</p></div>
+  </div>
+ </div>
+</div></section>
+
+<style>.b-arch{background:light-dark(#e6f7fd,#0b1f2d)}.acmd{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.acmd button{font:600 14px "JetBrains Mono",monospace;min-height:44px;padding:8px 14px;border-radius:12px;border:0;cursor:pointer;color:#fff}
+.comp b{display:block;font-family:Sora,sans-serif}.comp p{margin:.2em 0;font-size:15px}</style>
+<section class="band b-arch" id="arch"><div class="in">
+ <h2>Kubernetes architecture</h2>
+ <p>The <b>control plane</b> (master node) is the brain: it makes decisions and stores the cluster’s state. <b>Worker nodes</b> run your pods. Press a command to watch the pieces talk.</p>
+ <div class="acmd" id="acmd"><button data-a="create" style="background:#0a9f77">kubectl create deployment web</button><button data-a="crash" style="background:var(--pink)">a pod crashes</button><button data-a="nodes" style="background:var(--k8)">kubectl get nodes</button><button data-a="reset" style="background:#5b6178">reset</button></div>
+ <div class="fig dk"><svg id="ar" viewBox="0 0 900 390" role="img" aria-label="Control plane with API server, scheduler, controller manager and etcd, and two worker nodes"></svg></div>
+ <div class="log" id="arLog" style="margin-top:10px"><i style="background:var(--sky)"></i><span>Pick a command.</span></div>
+ <div class="grid comp" style="margin-top:16px">
+  <div class="card"><b style="color:var(--k8)">API server</b><p>The cluster gateway and front door. kubectl, the UI and every other component talk through its REST API.</p></div>
+  <div class="card"><b style="color:var(--amber)">Scheduler</b><p>Places new pods on nodes based on free CPU and memory, policies and affinity. A node at 30% CPU beats one at 90%.</p></div>
+  <div class="card"><b style="color:var(--violet)">Controller manager</b><p>Notices changes such as a pod or node crashing and asks for replacements. Runs the node, replication, endpoints, and service account &amp; token controllers.</p></div>
+  <div class="card"><b style="color:var(--orange)">etcd</b><p>A consistent key-value store holding all cluster data: the desired and current state.</p></div>
+  <div class="card"><b style="color:#0a9f77">kubelet</b><p>Agent on every worker node. Makes sure the pod’s containers are running and reports back to the control plane.</p></div>
+  <div class="card"><b style="color:var(--sky)">kube-proxy &amp; runtime</b><p>kube-proxy keeps the network rules that route traffic to pods. The container runtime (containerd, CRI-O, Docker) actually runs the containers.</p></div>
+ </div>
+</div></section>
+
+<style>.b-flow{background:light-dark(#f1fbf6,#0c2219)}#flSteps li{padding:5px 8px;border-radius:8px;transition:background .3s;font-size:15px}#flSteps li.on{background:light-dark(#d4f7e9,#173a30)}
+.hid{opacity:0;transition:opacity .5s}.shw{opacity:1}</style>
+<section class="band b-flow" id="flows"><div class="in">
+ <h2>Flow diagrams</h2>
+ <p>Six common Kubernetes flows, animated step by step. Pick one and press play.</p>
+ <div class="tabs" id="flT"></div>
+ <div class="wrap2">
+  <div><div class="fig dk"><svg id="fl" viewBox="0 0 900 380" role="img" aria-label="Animated Kubernetes flow diagram"></svg></div>
+   <div class="row" style="margin-top:10px"><button class="btn c" style="background:#0a9f77" id="flPlay">Play this flow</button><div class="log" id="flLog" style="flex:1 1 280px"><i style="background:#0a9f77"></i><span>Pick a flow.</span></div></div></div>
+  <div class="card"><h3 id="flTitle"></h3><p id="flDesc" style="margin-top:0;color:var(--mute);font-size:15px"></p><ol id="flSteps" style="padding-left:22px;margin:0"></ol></div>
+ </div>
+</div></section>
+
+<style>.b-mini{background:light-dark(#fff0e6,#29170c)}#mSteps{counter-reset:s;list-style:none;padding:0;margin:0;font-size:15px}#mSteps li{counter-increment:s;position:relative;padding:6px 8px 6px 40px;border-radius:10px;transition:background .3s}
+#mSteps li::before{content:counter(s);position:absolute;left:4px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font:700 13px Sora,sans-serif;display:grid;place-items:center}#mSteps li.on{background:light-dark(#ffe2cf,#3a2414)}#mSteps li.done::before{background:#0a9f77;content:"✓"}
+.mk{border:3px dashed var(--orange);border-radius:18px;padding:14px;display:grid;gap:8px}.mk .it{border-radius:12px;padding:10px 12px;font-weight:700;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;opacity:.25;background:light-dark(#f1f2f6,#23283c);transition:opacity .4s,background .4s,color .4s}
+.mk .it small{font:500 12px "JetBrains Mono",monospace}.mk .it.on{opacity:1;color:#fff;background:var(--c);animation:pop .5s both}.mk.off{border-color:var(--line);opacity:.45}</style>
+<section class="band b-mini" id="mini"><div class="in">
+ <h2>Deploy a Spring Boot app to Minikube</h2>
+ <p><b>Minikube</b> runs a single-node Kubernetes cluster on your own machine for learning and testing: the control plane and worker run together, with add-ons such as the dashboard. Prerequisites from the guide: Windows 8 or 10, at least 8 GB RAM, and Docker Desktop. Example code: <a href="https://github.com/Java-Techie-jt/springboot-k8s-example">github.com/Java-Techie-jt/springboot-k8s-example</a>.</p>
+ <div class="wrap2" style="margin-top:14px">
+  <div class="card"><ol id="mSteps"></ol><div class="row" style="margin-top:12px"><button class="btn c" style="background:var(--orange)" id="mNext">Run next step</button><button class="btn c" style="background:#0a9f77" id="mAll">Run all</button><button class="btn" id="mReset">Reset</button></div></div>
+  <div style="display:grid;gap:12px;align-content:start">
+   <div class="mk" id="mk"><b style="font-family:Sora,sans-serif">Minikube cluster (your laptop)</b>
+    <div class="it" id="mi0" style="--c:#5b6178"><span>Docker env linked</span><small>minikube docker-env</small></div>
+    <div class="it" id="mi1" style="--c:#fb5607"><span>Image</span><small>springboot-k8s-app:1.0</small></div>
+    <div class="it" id="mi2" style="--c:#326CE5"><span>Deployment</span><small>spring-boot-k8s · 1/1 ready</small></div>
+    <div class="it" id="mi3" style="--c:#0a9f77"><span>Pod</span><small>spring-boot-k8s-58dc4b544f-rpxjq · Running</small></div>
+    <div class="it" id="mi4" style="--c:#8338ec"><span>Service</span><small>NodePort 8080</small></div>
+    <div class="it" id="mi5" style="--c:#00b4d8"><span>URL</span><small>http://127.0.0.1:&lt;port&gt;</small></div>
+    <div class="it" id="mi6" style="--c:#c9184a"><span>Dashboard</span><small>minikube dashboard</small></div>
+   </div>
+   <div class="term" id="mT" style="height:230px"></div>
+  </div>
+ </div>
+</div></section>
+
+<style>.cs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.cs h3{display:flex;gap:10px;align-items:center}.cs h3 i{width:14px;height:14px;border-radius:4px;flex:none}</style>
+<section class="band" id="cheat"><div class="in">
+ <h2>Cheat sheet</h2>
+ <div class="cs">
+  <div class="card"><h3><i style="background:var(--orange)"></i>Minikube</h3><pre class="code"><span>minikube start</span><span>eval $(minikube docker-env)</span><span>minikube service &lt;svc&gt; --url</span><span>minikube dashboard</span><span>minikube stop</span><span>minikube delete</span></pre></div>
+  <div class="card"><h3><i style="background:#0a9f77"></i>Deploy &amp; expose</h3><pre class="code"><span>kubectl create deployment web --image=app:1.0 --port=8080</span><span>kubectl apply -f deployment.yaml</span><span>kubectl expose deployment web --type=NodePort</span><span>kubectl scale deployment web --replicas=4</span></pre></div>
+  <div class="card"><h3><i style="background:var(--k8)"></i>Inspect</h3><pre class="code"><span>kubectl get deployments</span><span>kubectl get pods</span><span>kubectl get svc</span><span>kubectl get nodes</span><span>kubectl describe deployment web</span><span>kubectl logs &lt;pod-name&gt;</span></pre></div>
+  <div class="card"><h3><i style="background:var(--violet)"></i>Update &amp; roll back</h3><pre class="code"><span>kubectl set image deployment/web app=app:2.0</span><span>kubectl rollout status deployment/web</span><span>kubectl rollout undo deployment/web</span></pre></div>
+  <div class="card"><h3><i style="background:var(--pink)"></i>Clean up</h3><pre class="code"><span>kubectl delete service web</span><span>kubectl delete deployment web</span></pre></div>
+  <div class="card"><h3><i style="background:var(--amber)"></i>Words to know</h3><p style="margin:0"><b>Pod</b>: one or more containers with one IP. <b>Node</b>: a machine running pods. <b>Cluster</b>: a group of nodes. <b>ReplicaSet</b>: keeps N pods alive. <b>Deployment</b>: rolling updates and rollback on top. <b>Service</b>: stable DNS name + load balancing. <b>ConfigMap / Secret</b>: settings and sensitive values outside the code.</p></div>
+ </div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let SPEED=1;
+$('#spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SPEED=+b.dataset.s;$('#spd').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const NS='http://www.w3.org/2000/svg';
+const C={k8:'#326CE5',teal:'#06d6a0',green:'#0a9f77',pink:'#ff4d6d',amber:'#ffb703',violet:'#8338ec',orange:'#fb5607',sky:'#00b4d8',grey:'#5b6178'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function txt(p,x,y,s,cls,at={}){const t=mk('text',{x,y,class:cls,...at},p);t.textContent=s;return t}
+const sleep=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,100):ms/SPEED));
+function logTo(el,t,col){el.innerHTML=`<i style="background:${col}"></i><span>${esc(t)}</span>`}
+function ctrlPt(a,b,bend){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;return{x:mx-dy/L*bend,y:my+dx/L*bend}}
+function node(svg,id,n){const g=mk('g',{class:'node','data-id':id},svg);mk('rect',{x:n.x-(n.w||140)/2,y:n.y-(n.h||56)/2,width:n.w||140,height:n.h||56,rx:12,fill:n.color},g);
+ txt(g,n.x,n.y+(n.sub?-3:5),n.label,'nl',{fill:n.ink||'#fff'});if(n.sub)txt(g,n.x,n.y+15,n.sub,'ns',{fill:n.ink||'#fff'});return g}
+function link(svg,a,b,bend=0){const p=ctrlPt(a,b,bend);mk('path',{d:`M${a.x},${a.y} Q${p.x},${p.y} ${b.x},${b.y}`,class:'link'},svg)}
+function move(svg,a,b,color,label,dur=700,bend=0){dur/=SPEED;return new Promise(res=>{if(reduce){res();return}
+ const g=mk('g',{},svg);const c=mk('circle',{r:9,fill:color,stroke:'#fff','stroke-width':3},g);const tx=txt(g,0,0,label||'','pl',{'text-anchor':'middle'});
+ const p=ctrlPt(a,b,bend),t0=performance.now();function f(n){const t=Math.max(0,Math.min(1,(n-t0)/dur)),u=-2*t+2,e=t<.5?2*t*t:1-u*u/2;
+  const x=(1-e)*(1-e)*a.x+2*(1-e)*e*p.x+e*e*b.x,y=(1-e)*(1-e)*a.y+2*(1-e)*e*p.y+e*e*b.y;c.setAttribute('cx',x);c.setAttribute('cy',y);tx.setAttribute('x',x);tx.setAttribute('y',y-15);
+  if(t<1)requestAnimationFrame(f);else{g.remove();res()}}requestAnimationFrame(f)})}
+function flash(svg,id,cls){const g=svg.querySelector(`[data-id="${id}"]`);if(!g)return;g.classList.add(cls);setTimeout(()=>g.classList.remove(cls),900/SPEED)}
+function Term(el){let run=0;const add=(h,cls)=>{const d=document.createElement('div');d.className=cls||'';d.innerHTML=h;el.appendChild(d);el.scrollTop=1e9;return d};
+ return{reset(){run++;el.innerHTML='';return run},cur(){return run},
+  async cmd(t,my){const d=add('<span class="ps">$</span> <span></span>');const sp=d.lastChild;for(const ch of t){if(my!==run)throw 0;sp.textContent+=ch;if(!reduce)await new Promise(r=>setTimeout(r,12/SPEED))}await sleep(200)},
+  async out(lines,cls,my){for(const l of lines){if(my!==run)throw 0;add(esc(l),cls);await sleep(130)}}}}
+const quiet=p=>p.catch(()=>{});
+let ipSeq=11;const newIp=()=>'10.244.0.'+(ipSeq++);
+const hash=()=>Math.random().toString(36).slice(2,7);
+
+/* HERO CLUSTER */
+const hs=$('#hero'),hl=$('#hlog');
+const CP={api:{x:125,y:100},sch:{x:125,y:165},cm:{x:125,y:230},etcd:{x:125,y:295}};
+const HNODES=[{x:270,cpu:20},{x:475,cpu:20},{x:680,cpu:20}];
+let HP=[],hWant=3,hHeal=0,hBusy=false;
+function hStatic(){hs.innerHTML='';mk('rect',{x:20,y:40,width:210,height:300,rx:18,fill:'#ffffff10',stroke:'#ffffff40','stroke-dasharray':'6 6'},hs);txt(hs,125,64,'Control plane','wt');
+ node(hs,'api',{...CP.api,label:'API server',color:C.k8,w:170,h:46});node(hs,'sch',{...CP.sch,label:'Scheduler',color:C.amber,ink:'#2a1f00',w:170,h:46});
+ node(hs,'cm',{...CP.cm,label:'Controller mgr',color:C.violet,w:170,h:46});node(hs,'etcd',{...CP.etcd,label:'etcd',color:C.orange,w:170,h:46});
+ mk('rect',{x:270,y:14,width:600,height:36,rx:12,fill:C.green},hs);txt(hs,570,38,'Service: my-app (load balancer)','wt');
+ HNODES.forEach((n,i)=>{mk('rect',{x:n.x,y:70,width:190,height:270,rx:16,fill:'#ffffff12',stroke:'#ffffff40'},hs);txt(hs,n.x+95,94,'Worker node '+(i+1),'wt');txt(hs,n.x+95,330,'kubelet · kube-proxy','st',{opacity:.7})});
+ hs.appendChild(podG)}
+const podG=mk('g',{});
+function hPos(p){const list=HP.filter(q=>q.node===p.node);const k=list.indexOf(p);return{x:HNODES[p.node].x+20+(k%2)*80,y:108+Math.floor(k/2)*68}}
+function hDraw(){podG.innerHTML='';HP.forEach(p=>{const {x,y}=hPos(p);const g=mk('g',{class:p.fresh?'pop':p.dying?'die':''},podG);
+ mk('rect',{x,y,width:72,height:58,rx:10,fill:p.dying?C.pink:C.k8,stroke:'#fff','stroke-width':2},g);txt(g,x+36,y+23,p.dying?'✕ crash':'pod '+p.id,'st',{style:'font-size:12px;font-weight:700'});txt(g,x+36,y+42,p.ip,'st',{style:'font-size:10px'});p.fresh=0});
+ $('#hWant').textContent=hWant;$('#hRun').textContent=HP.filter(p=>!p.dying).length;$('#hHeal').textContent=hHeal}
+function pickNode(){let b=0;HNODES.forEach((n,i)=>{if(HP.filter(p=>p.node===i).length<HP.filter(p=>p.node===b).length)b=i});return b}
+async function hReconcile(why){if(hBusy)return;hBusy=true;
+ while(true){const run=HP.filter(p=>!p.dying);if(run.length<hWant){const n=pickNode();logTo(hl,`${why||'Controller manager'}: ${run.length}/${hWant} running, so a new pod is needed. Scheduler picks worker node ${n+1} (fewest pods).`,C.violet);flash(hs,'cm','hit');
+   await move(hs,CP.cm,CP.sch,C.violet,'need pod');flash(hs,'sch','hit');const t=HNODES[n];await move(hs,CP.sch,{x:t.x+95,y:200},C.amber,'node '+(n+1),800);
+   HP.push({id:hash(),ip:newIp(),node:n,fresh:1});hDraw()}
+  else if(run.length>hWant){const p=run[run.length-1];p.dying=1;hDraw();logTo(hl,`Scaled down: removing one pod to match ${hWant} replicas.`,C.orange);await sleep(600);HP=HP.filter(q=>q!==p);hDraw()}
+  else break}
+ logTo(hl,`Desired state reached: ${hWant}/${hWant} pods running.`,C.green);hBusy=false}
+$('#hUp').onclick=()=>{if(hWant<6){hWant++;hDraw();hReconcile('Scale up')}};$('#hDown').onclick=()=>{if(hWant>1){hWant--;hDraw();hReconcile('Scale down')}};
+$('#hKill').onclick=async()=>{const run=HP.filter(p=>!p.dying);if(!run.length||hBusy)return;const p=run[Math.floor(Math.random()*run.length)];p.dying=1;hDraw();logTo(hl,`Pod ${p.id} crashed!`,C.pink);
+ await sleep(700);HP=HP.filter(q=>q!==p);hDraw();hHeal++;await move(hs,{x:HNODES[p.node].x+95,y:200},CP.api,C.pink,'pod failed',700);flash(hs,'api','miss');hReconcile('Controller manager detected the crash')};
+$('#hTraffic').onclick=async()=>{const run=HP.filter(p=>!p.dying);if(!run.length)return;logTo(hl,'The Service spreads requests across all running pods (round robin).',C.green);
+ for(let i=0;i<run.length*2;i++){const p=run[i%run.length];if(!HP.includes(p))continue;const {x,y}=hPos(p);move(hs,{x:570,y:50},{x:x+36,y:y+29},C.teal,'',650);await sleep(220)}};
+hStatic();for(let i=0;i<3;i++)HP.push({id:hash(),ip:newIp(),node:i});hDraw();
+
+
+/* STORY */
+const ks=$('#ks'),ksCap=$('#ksCap');let ksRun=0,K={};
+const SMILE='M-8,217 Q0,226 8,217',FROWN='M-8,225 Q0,216 8,225',FLAT='M-7,221 L7,221';
+const SVCS=['Cart','Orders','Payment','Users','Search','Catalog','Inventory','Shipping','Reviews','Notify','Auth','Kafka'];
+function ksBub(cx,cy,w,h,lines,tx,ty,col){const g=mk('g',{class:'sb'},ks);mk('path',{d:`M${cx-14},${cy+h/2-12} L${tx},${ty} L${cx+16},${cy+h/2-8}Z`,fill:col},g);mk('ellipse',{cx,cy,rx:w/2,ry:h/2,fill:col},g);
+ lines.forEach((l,i)=>txt(g,cx,cy-(lines.length-1)*10+i*20+5,l,'sbt'));return g}
+function ksScene(){ks.innerHTML='';K={};mk('rect',{x:0,y:0,width:1000,height:480,fill:'#1b2450'},ks);mk('rect',{x:0,y:400,width:1000,height:80,fill:'#141b3d'},ks);
+ mk('rect',{x:40,y:40,width:150,height:100,rx:6,fill:'#0d1330',stroke:'#3d4a8a','stroke-width':6},ks);mk('circle',{cx:150,cy:75,r:18,fill:'#ffe8a3'},ks);mk('circle',{cx:158,cy:70,r:16,fill:'#0d1330'},ks);
+ [[70,60],[100,110],[60,120]].forEach(([x,y])=>mk('circle',{cx:x,cy:y,r:2,fill:'#fff'},ks));
+ mk('rect',{x:215,y:50,width:110,height:46,rx:8,fill:'#0d1330',stroke:'#3d4a8a','stroke-width':3},ks);K.clock=txt(ks,270,81,'10:00 PM','wt',{style:'font-size:17px',fill:'#ff8fa3'});
+ mk('rect',{x:40,y:330,width:280,height:12,rx:3,fill:'#a86f3c'},ks);mk('rect',{x:52,y:342,width:12,height:58,fill:'#7a4f2a'},ks);mk('rect',{x:296,y:342,width:12,height:58,fill:'#7a4f2a'},ks);
+ const lap=mk('g',{},ks);mk('rect',{x:70,y:262,width:120,height:72,rx:6,fill:'#2d3142'},lap);K.scr=mk('rect',{x:77,y:269,width:106,height:58,rx:3,fill:'#b9f6d3'},lap);K.scrT=txt(lap,130,303,'all green','bxT',{fill:'#1d2b3a'});
+ K.phone=mk('rect',{x:206,y:310,width:20,height:22,rx:4,fill:'#7cc6f0'},ks);
+ const g=mk('g',{transform:'translate(262,0)'},ks);mk('rect',{x:-26,y:252,width:52,height:66,rx:12,fill:'#5b6178'},g);mk('rect',{x:-22,y:232,width:44,height:66,rx:16,fill:'#ef476f'},g);
+ mk('path',{d:'M-6,248 Q-28,284 -62,292',stroke:'#ef476f','stroke-width':12,fill:'none','stroke-linecap':'round'},g);mk('circle',{cx:0,cy:208,r:23,fill:'#e0ac69'},g);
+ mk('path',{d:'M-23,204 Q-22,180 0,181 Q22,180 23,204 Q6,192 -23,204Z',fill:'#2b1d14'},g);K.eyes=mk('g',{},g);K.mouth=mk('path',{d:SMILE,stroke:'#7a3b2e','stroke-width':3,fill:'none','stroke-linecap':'round'},g);
+ txt(g,0,164,'On-call engineer','wt',{style:'font-size:12px'});K.zz=txt(ks,318,205,'','zz');ksEyes(1);
+ K.bub=null;
+ mk('rect',{x:360,y:110,width:620,height:280,rx:18,fill:'#ffffff0d',stroke:'#ffffff40','stroke-dasharray':'6 6'},ks);txt(ks,670,132,'Your servers: 12 microservices','wt');
+ K.box=SVCS.map((n,i)=>{const x=380+(i%4)*150,y=145+Math.floor(i/4)*80;const bg=mk('g',{},ks);const shadow=mk('g',{},bg);const r=mk('rect',{x,y,width:135,height:64,rx:10,fill:C.k8},bg);
+  const t=txt(bg,x+67,y+22,n,'bxT');const sub=txt(bg,x+67,y+39,'v1 · running','bxS');mk('rect',{x:x+12,y:y+48,width:111,height:7,rx:3,fill:'#ffffff33'},bg);const cpu=mk('rect',{x:x+12,y:y+48,width:111*.3,height:7,rx:3,fill:C.teal},bg);
+  const badge=txt(bg,x+124,y+16,'×1','bxS',{'text-anchor':'end'});return{x,y,g:bg,r,sub,cpu,badge,shadow,n:1,v:1}});
+ mk('rect',{x:360,y:24,width:620,height:70,rx:14,fill:'#ffffff10'},ks);K.users=mk('g',{},ks);K.uT=txt(ks,670,88,'Shoppers online: 1,200','wt',{style:'font-size:12px'});ksUsers(8);
+ K.panel=mk('g',{},ks);K.status=mk('g',{},ks);ksStatus(1);ksPanel(0)}
+function ksEyes(open){K.eyes.innerHTML='';if(open){mk('circle',{cx:-8,cy:208,r:3,fill:'#222'},K.eyes);mk('circle',{cx:8,cy:208,r:3,fill:'#222'},K.eyes)}else{mk('path',{d:'M-12,208 L-4,208 M4,208 L12,208',stroke:'#222','stroke-width':3,'stroke-linecap':'round'},K.eyes)}}
+function ksUsers(n){K.users.innerHTML='';for(let i=0;i<n;i++){const x=385+i*(570/Math.max(n,1)),c=['#ffd166','#06d6a0','#ff8fab','#8fb4ff'][i%4];mk('circle',{cx:x,cy:44,r:6,fill:c},K.users);mk('path',{d:`M${x-8},64 Q${x},50 ${x+8},64Z`,fill:c},K.users)}}
+function ksStatus(up,t){K.status.innerHTML='';mk('rect',{x:40,y:420,width:280,height:44,rx:12,fill:up?C.green:C.pink},K.status);txt(K.status,180,448,t||(up?'Site: UP ✓':'Site: DOWN (503)'),'wt',{style:'font-size:15px'})}
+function ksPanel(on,t){K.panel.innerHTML='';mk('rect',{x:360,y:405,width:620,height:56,rx:14,fill:on?'#326CE5':'#5b6178'},K.panel);txt(K.panel,670,428,on?'Kubernetes control plane is watching every pod':'No orchestrator: everything is done by hand','wt',{style:'font-size:14px'});
+ txt(K.panel,670,449,t||'','st',{style:'font-size:12px'})}
+function bx(i,o){const b=K.box[i];if(o.fill)b.r.setAttribute('fill',o.fill);if(o.sub)b.sub.textContent=o.sub;if(o.cpu!=null){b.cpu.setAttribute('width',111*Math.min(1,o.cpu));b.cpu.setAttribute('fill',o.cpu>.8?C.pink:o.cpu>.6?C.amber:C.teal)}
+ if(o.n){b.n=o.n;b.badge.textContent='×'+o.n;b.shadow.innerHTML='';for(let k=1;k<Math.min(o.n,4);k++)mk('rect',{x:b.x+k*4,y:b.y-k*4,width:135,height:64,rx:10,fill:'#326CE566',class:'pop'},b.shadow)}}
+function say(lines,on){if(K.bub){K.bub.remove();K.bub=null}if(!on)return;K.bub=ksBub(170,175,250,lines.length>1?78:56,lines,240,215,'#fff3b0');K.bub.classList.add('on')}
+const kcap=(t,c)=>logTo(ksCap,t,c);
+async function ksStory(mode){const my=++ksRun;ksScene();const ok=()=>my===ksRun;const k8=mode==='with';
+ document.querySelectorAll('#stBtns button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));
+ if(mode==='all'){await ksPart(my,false);if(!ok())return;await sleep(1500);if(!ok())return;ksStory('with');return}
+ await ksPart(my,k8)}
+async function ksPart(my,k8){const ok=()=>my===ksRun;ksScene();ksPanel(k8);
+ kcap(`${k8?'With Kubernetes':'Without Kubernetes'}: 12 microservices, each in its own container. Life is good.`,C.k8);await sleep(1800);if(!ok())return;
+ K.clock.textContent='3:00 AM';ksEyes(0);K.zz.textContent='Z z z';K.mouth.setAttribute('d',FLAT);kcap('3 AM. The engineer is asleep…',C.violet);await sleep(1500);if(!ok())return;
+ bx(2,{fill:C.pink,sub:'✕ CRASHED',cpu:0});kcap('…and the Payment service crashes.',C.pink);
+ if(!k8){ksStatus(0,'Checkout failing ✕');K.phone.classList.add('shk');K.scr.setAttribute('fill','#ffc9d2');K.scrT.textContent='ALERT!';await sleep(1200);if(!ok())return;
+  ksEyes(1);K.zz.textContent='';K.mouth.setAttribute('d',FROWN);say(['Payment is down?!','Restarting it by hand…'],1);kcap('The phone rings. He wakes up, logs in and restarts it by hand. Checkout is broken the whole time.',C.pink);
+  for(let p=0;p<=4;p++){bx(2,{sub:'restarting'+'.'.repeat(p)});await sleep(700);if(!ok())return}bx(2,{fill:C.k8,sub:'v1 · running',cpu:.3});ksStatus(1);K.scr.setAttribute('fill','#b9f6d3');K.scrT.textContent='all green';say(0);await sleep(800)}
+ else{await sleep(700);if(!ok())return;ksPanel(1,'Self-healing: Payment pod crashed → new pod started');bx(2,{fill:C.green,sub:'healed · running',cpu:.3});await sleep(600);bx(2,{fill:C.k8,sub:'v1 · running'});kcap('Kubernetes notices in seconds and starts a new Payment pod. Nobody is woken up.',C.green);await sleep(1600)}
+ if(!ok())return;
+ K.clock.textContent='10:00 AM';ksEyes(1);K.zz.textContent='';K.mouth.setAttribute('d',FLAT);ksUsers(28);K.uT.textContent='BIG SALE! Shoppers online: 12,000';kcap('Sale day: traffic jumps ten times.',C.amber);
+ for(let i=0;i<10;i++){move(ks,{x:385+Math.random()*560,y:50},{x:K.box[i%2].x+67,y:K.box[i%2].y+30},C.amber,'',600);await sleep(90)}
+ bx(0,{cpu:1,fill:C.orange,sub:'CPU 100% · slow'});bx(1,{cpu:1,fill:C.orange,sub:'CPU 100% · slow'});await sleep(900);if(!ok())return;
+ if(!k8){ksStatus(0);K.mouth.setAttribute('d',FROWN);say(['Which server has room?','I need more copies NOW!'],1);kcap('Cart and Orders are overloaded and the site starts returning errors. He has to find free servers and start copies by hand.',C.pink);
+  await sleep(2600);if(!ok())return;bx(0,{n:2});kcap('One extra copy, 20 minutes later. Still overloaded. Many shoppers have already left.',C.pink);await sleep(2200);if(!ok())return;say(0)}
+ else{ksPanel(1,'Autoscaling: CPU above target → adding replicas');for(let n=2;n<=4;n++){bx(0,{n});if(n<=3)bx(1,{n});await sleep(500);if(!ok())return}
+  bx(0,{cpu:.45,fill:C.k8,sub:'×4 · CPU 45%'});bx(1,{cpu:.5,fill:C.k8,sub:'×3 · CPU 50%'});kcap('Kubernetes scales Cart to 4 pods and Orders to 3, then the Service spreads the traffic. The site stays up.',C.green);
+  for(let i=0;i<8;i++){move(ks,{x:385+Math.random()*560,y:50},{x:K.box[i%2].x+67,y:K.box[i%2].y+30},C.teal,'',600);await sleep(90)}await sleep(1500)}
+ if(!ok())return;
+ kcap('Evening: version 2 is ready to release.',C.violet);await sleep(1000);if(!ok())return;
+ if(!k8){ksStatus(0,'Down for maintenance');K.box.forEach((b,i)=>bx(i,{fill:C.grey,sub:'stopped'}));say(['Maintenance window…','again.'],1);kcap('By hand: stop everything, deploy v2, start it again. Downtime for every release.',C.pink);await sleep(2400);if(!ok())return;
+  K.box.forEach((b,i)=>bx(i,{fill:C.violet,sub:'v2 · running',cpu:.3}));ksStatus(1);say(0);await sleep(600);K.mouth.setAttribute('d',FROWN);
+  kcap('Without Kubernetes: 12 services × many copies × every environment. Far too much to manage by hand.',C.pink)}
+ else{ksPanel(1,'Rolling update: one pod at a time, Service keeps routing to ready pods');for(let i=0;i<12;i++){bx(i,{fill:C.violet,sub:'v2 · running'});await sleep(220);if(!ok())return}
+  ksStatus(1,'Site: UP ✓  zero downtime');K.clock.textContent='11:00 PM';ksEyes(0);K.zz.textContent='Z z z';K.mouth.setAttribute('d',SMILE);
+  kcap('With Kubernetes: self-healing, autoscaling and rolling updates happen on their own. The engineer sleeps through the night.',C.green)}}
+$('#stBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ksStory(b.dataset.m)});ksScene();
+const ioKs=new IntersectionObserver(es=>{if(es[0].isIntersecting){ioKs.disconnect();if(!reduce)ksStory('all')}},{threshold:.5});ioKs.observe(ks);
+
+/* FLOW DIAGRAMS */
+const fl=$('#fl'),flLog=$('#flLog');let flK='request',flRun=0;
+const N=(x,y,label,sub,color,o={})=>({x,y,label,sub,color,...o});
+const FLOWS={
+ request:{t:'Request flow',d:'How one shopper’s request reaches a pod and the database.',nodes:{u:N(70,190,'Shopper','browser',C.amber,{ink:'#2a1f00',w:120}),lb:N(245,190,'Load balancer','NodePort / Ingress',C.sky,{w:150}),
+  svc:N(430,190,'Service','cart-svc',C.green,{w:130}),p0:N(625,80,'pod 1','10.244.0.11',C.k8,{w:120}),p1:N(625,190,'pod 2','10.244.0.12',C.k8,{w:120}),p2:N(625,300,'pod 3','10.244.0.13',C.k8,{w:120}),db:N(815,190,'Database','',C.orange,{w:120})},
+  links:[['u','lb'],['lb','svc'],['svc','p0'],['svc','p1'],['svc','p2'],['p0','db'],['p1','db'],['p2','db']],
+  steps:[0,1,2].flatMap(i=>[{a:'u',b:'lb',c:C.amber,l:'GET /cart',n:i?null:'The shopper’s request enters the cluster through the load balancer.'},{a:'lb',b:'svc',c:C.sky,l:'',n:i?null:'It is sent to the Service, the stable name for the cart pods.'},
+   {a:'svc',b:'p'+i,c:C.green,l:'→ pod '+(i+1),n:i?null:'The Service picks a healthy pod (round robin: pod 1, 2, 3…).'},{a:'p'+i,b:'db',c:C.k8,l:'query',n:i?null:'The pod queries the database.'},{a:'db',b:'p'+i,c:C.orange,l:'rows'},{a:'p'+i,b:'u',c:C.teal,l:'200 OK',bend:i===1?-120:0,n:i?null:'The answer goes back to the shopper.'}])},
+ hier:{t:'Deployment → ReplicaSet → Pods',d:'You create a Deployment. It creates a ReplicaSet, which creates the pods, which run your containers.',
+  nodes:{dep:N(110,190,'Deployment','web · replicas 3',C.violet,{w:170}),rs:N(370,190,'ReplicaSet','web-58dc4',C.k8,{w:150}),p0:N(600,80,'Pod 1','',C.green,{w:110,hide:1}),p1:N(600,190,'Pod 2','',C.green,{w:110,hide:1}),p2:N(600,300,'Pod 3','',C.green,{w:110,hide:1}),
+   c0:N(800,80,'container','my-app:1.0',C.sky,{w:130,hide:1}),c1:N(800,190,'container','my-app:1.0',C.sky,{w:130,hide:1}),c2:N(800,300,'container','my-app:1.0',C.sky,{w:130,hide:1})},
+  links:[['dep','rs'],['rs','p0'],['rs','p1'],['rs','p2'],['p0','c0'],['p1','c1'],['p2','c2']],
+  steps:[{a:'dep',b:'rs',c:C.violet,l:'create',n:'The Deployment creates a ReplicaSet for this version of the app.',show:['rs']},...[0,1,2].flatMap(i=>[{a:'rs',b:'p'+i,c:C.k8,l:'create pod',n:i?null:'The ReplicaSet creates pods until there are 3.',show:['p'+i]},{a:'p'+i,b:'c'+i,c:C.green,l:'run',n:i?null:'Each pod runs its container(s).',show:['c'+i]}]),
+   {n:'If a pod dies, the ReplicaSet creates a new one. If you change the image, the Deployment makes a new ReplicaSet (see Rolling update).'}]},
+ apply:{t:'kubectl apply → Running',d:'Everything that happens between typing a command and a pod running.',
+  nodes:{kc:N(70,190,'kubectl','',C.grey,{w:110}),api:N(250,190,'API server','',C.k8,{w:140}),etcd:N(250,320,'etcd','',C.orange,{w:120}),dc:N(460,60,'Deployment ctrl','',C.violet,{w:160}),rc:N(460,190,'ReplicaSet ctrl','',C.violet,{w:160}),
+   sch:N(460,320,'Scheduler','',C.amber,{ink:'#2a1f00',w:140}),kl:N(670,190,'kubelet','node 1',C.green,{w:130}),rt:N(830,190,'runtime','containerd',C.sky,{w:120}),pod:N(830,320,'Pod','Running ✓',C.green,{w:120,hide:1})},
+  links:[['kc','api'],['api','etcd'],['api','dc'],['api','rc'],['api','sch'],['api','kl'],['kl','rt'],['rt','pod']],
+  steps:[{a:'kc',b:'api',c:C.grey,l:'apply yaml',n:'kubectl sends your YAML to the API server.'},{a:'api',b:'etcd',c:C.orange,l:'store',n:'The API server validates it and stores the desired state in etcd.'},
+   {a:'dc',b:'api',c:C.violet,l:'create RS',n:'The Deployment controller is watching. It sees the new Deployment and creates a ReplicaSet.'},{a:'rc',b:'api',c:C.violet,l:'create 3 pods',n:'The ReplicaSet controller creates pod objects (not running yet).'},
+   {a:'sch',b:'api',c:C.amber,l:'bind → node 1',n:'The Scheduler picks a node for each unscheduled pod.'},{a:'api',b:'kl',c:C.k8,l:'start pod',n:'The kubelet on that node sees a pod assigned to it.'},
+   {a:'kl',b:'rt',c:C.green,l:'pull & run',n:'kubelet asks the container runtime to pull the image and start the container.',show:['pod']},{a:'kl',b:'api',c:C.green,l:'Running',n:'kubelet reports the status back; the API server saves it in etcd.'},{a:'api',b:'etcd',c:C.orange,l:'save'}]},
+ roll:{t:'Rolling update',d:'Changing the image from v1 to v2 without downtime: new pods come up before old ones go away.',
+  nodes:{dep:N(110,190,'Deployment','image: v1 → v2',C.violet,{w:170}),r1:N(370,95,'ReplicaSet v1','3 pods',C.k8,{w:160}),r2:N(370,285,'ReplicaSet v2','0 pods',C.violet,{w:160}),svc:N(800,190,'Service','routes to ready pods',C.green,{w:170})},
+  links:[['dep','r1'],['dep','r2'],['r1','svc'],['r2','svc']],custom:'roll',
+  steps:[]},
+ hpa:{t:'Autoscaling (HPA)',d:'The Horizontal Pod Autoscaler adds pods when CPU goes above the target and removes them when load drops.',
+  nodes:{tr:N(90,300,'Traffic','normal',C.amber,{ink:'#2a1f00',w:130}),ms:N(110,80,'metrics-server','',C.sky,{w:150}),hpa:N(380,80,'HPA','target CPU 50%',C.amber,{ink:'#2a1f00',w:150}),dep:N(660,80,'Deployment','replicas: 2',C.violet,{w:150}),pods:N(520,280,'Pods','2 pods · CPU 40%',C.k8,{w:220,h:70})},
+  links:[['tr','pods'],['pods','ms'],['ms','hpa'],['hpa','dep'],['dep','pods']],custom:'hpa',steps:[]},
+ micro:{t:'Microservices on Kubernetes',d:'Each microservice has its own Deployment and Service. They find each other by DNS name and talk through Kafka.',
+  nodes:{ing:N(80,190,'Ingress','/cart /orders',C.sky,{w:130}),cs:N(290,80,'cart-svc','Service',C.green,{w:130}),os:N(290,190,'orders-svc','Service',C.green,{w:130}),ps:N(290,300,'payment-svc','Service',C.green,{w:140}),
+   cp:N(500,80,'cart pods','×3',C.k8,{w:120}),op:N(500,190,'order pods','×2',C.k8,{w:120}),pp:N(500,300,'payment pods','×2',C.k8,{w:130}),kf:N(720,190,'Kafka','topic: orders',C.grey,{w:130}),db:N(840,80,'DB','',C.orange,{w:80})},
+  links:[['ing','cs'],['ing','os'],['cs','cp'],['os','op'],['ps','pp'],['cp','os'],['op','kf'],['kf','pp'],['cp','db']],
+  steps:[{a:'ing',b:'cs',c:C.sky,l:'GET /cart',n:'The Ingress routes /cart to the cart Service.'},{a:'cs',b:'cp',c:C.green,l:'',n:'The Service load balances across the cart pods.'},{a:'cp',b:'db',c:C.k8,l:'read cart'},
+   {a:'cp',b:'os',c:C.k8,l:'http://orders-svc',bend:30,n:'Cart calls Orders by its DNS name, never by a pod IP.'},{a:'os',b:'op',c:C.green,l:''},{a:'op',b:'kf',c:C.k8,l:'OrderPlaced',n:'Orders publishes an OrderPlaced event to Kafka.'},
+   {a:'kf',b:'pp',c:C.grey,l:'consume',n:'Payment pods consume the event and charge the card. Each service scales on its own.'}]}};
+$('#flT').innerHTML=Object.entries(FLOWS).map(([k,f])=>`<button data-k="${k}" aria-selected="${k===flK}">${f.t}</button>`).join('');
+const FP={};
+function flDraw(){const f=FLOWS[flK];fl.innerHTML='';for(const k in FP)delete FP[k];f.links.forEach(([a,b])=>link(fl,f.nodes[a],f.nodes[b]));
+ for(const k in f.nodes){const n=f.nodes[k];const g=node(fl,k,{...n,w:n.w||140,h:n.h||56});if(n.hide)g.classList.add('hid');FP[k]=g}
+ $('#flTitle').textContent=f.t;$('#flDesc').textContent=f.d;
+ const notes=f.custom==='roll'?['Start: ReplicaSet v1 runs 3 pods.','Deployment scales v2 up by 1 pod.','When it is ready, v1 scales down by 1.','Repeat until v2 has 3 and v1 has 0.','The Service only routes to ready pods, so users never see downtime.','kubectl rollout undo would reverse it.']
+  :f.custom==='hpa'?['Traffic rises; pods get busy.','metrics-server collects CPU usage from the pods.','HPA compares it to the 50% target: desired = ceil(2 × 90% ÷ 50%) = 4.','HPA updates the Deployment to 4 replicas.','Two new pods start and share the load; CPU falls to about 45%.']:f.steps.filter(s=>s.n).map(s=>s.n);
+ $('#flSteps').innerHTML=notes.map(n=>`<li>${esc(n)}</li>`).join('');roPods(0)}
+function setSub(id,t){const s=FP[id]&&FP[id].querySelector('.ns');if(s)s.textContent=t}
+function flHl(i){[...$('#flSteps').children].forEach((li,j)=>li.classList.toggle('on',j===i))}
+let rollG=null;function roPods(v2){if(rollG)rollG.remove();if(flK!=='roll')return;rollG=mk('g',{},fl);for(let i=0;i<3-v2;i++)mk('rect',{x:470+i*44,y:72,width:36,height:46,rx:8,fill:C.k8,stroke:'#fff','stroke-width':2,class:'pop'},rollG);
+ for(let i=0;i<v2;i++)mk('rect',{x:470+i*44,y:262,width:36,height:46,rx:8,fill:C.violet,stroke:'#fff','stroke-width':2,class:'pop'},rollG)}
+$('#flT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;flK=b.dataset.k;flRun++;$('#flT').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));flDraw();logTo(flLog,'Press “Play this flow”.',C.green)});
+$('#flPlay').onclick=async()=>{const my=++flRun;flDraw();const f=FLOWS[flK],P=f.nodes;const ok=()=>my===flRun;
+ if(f.custom==='roll'){flHl(0);logTo(flLog,'ReplicaSet v1 runs 3 pods of v1.',C.k8);await sleep(1200);let v2=0;
+  while(v2<3){if(!ok())return;flHl(1);await move(fl,P.dep,P.r2,C.violet,'+1 v2');v2++;setSub('r2',v2+' pods');roPods(v2);setSub('r1',(4-v2)+' pods (old pod still serving)');logTo(flLog,`v2 pod ${v2} starting… v1 keeps serving traffic.`,C.violet);await sleep(900);if(!ok())return;
+   flHl(2);await move(fl,P.dep,P.r1,C.k8,'−1 v1');setSub('r1',(3-v2)+' pods');roPods(v2);flHl(3);await move(fl,P.r2,P.svc,C.green,'ready');await sleep(400)}
+  flHl(4);setSub('dep','image: v2 ✓');logTo(flLog,'Rolled out: 3 pods of v2, 0 of v1, and no downtime.',C.green);await sleep(1200);flHl(5);return}
+ if(f.custom==='hpa'){flHl(0);setSub('tr','SALE ×5');logTo(flLog,'Traffic jumps.',C.amber);for(let i=0;i<5;i++){move(fl,P.tr,P.pods,C.amber,'',600);await sleep(150)}setSub('pods','2 pods · CPU 90%');if(!ok())return;await sleep(700);
+  flHl(1);await move(fl,P.pods,P.ms,C.sky,'CPU 90%');if(!ok())return;flHl(2);await move(fl,P.ms,P.hpa,C.sky,'90%');flash(fl,'hpa','miss');logTo(flLog,'HPA: desired = ceil(2 × 90 ÷ 50) = 4 replicas.',C.amber);await sleep(1300);if(!ok())return;
+  flHl(3);await move(fl,P.hpa,P.dep,C.amber,'replicas: 4');setSub('dep','replicas: 4');await move(fl,P.dep,P.pods,C.violet,'+2 pods');if(!ok())return;flHl(4);setSub('pods','4 pods · CPU 45%');flash(fl,'pods','hit');
+  logTo(flLog,'Load is shared by 4 pods; CPU is back near the target. When traffic drops, HPA scales down again.',C.green);return}
+ let ni=0;for(const st of f.steps){if(!ok())return;if(st.n){flHl(ni++);logTo(flLog,st.n,st.c||C.green)}if(st.a){await move(fl,P[st.a],P[st.b],st.c,st.l,750,st.bend||0);flash(fl,st.b,'hit')}else await sleep(1200);
+  (st.show||[]).forEach(k=>{FP[k].classList.remove('hid');FP[k].classList.add('pop')})}
+ logTo(flLog,'Done. Press play to watch it again.',C.green)};
+flDraw();
+/* WHY */
+const CT=[['Microservice 1',C.k8],['Microservice 2',C.violet],['Kafka',C.grey],['Database 1',C.orange],['Microservice 1 #2',C.k8],['Microservice 2 #2',C.violet],['Database 2',C.orange],['Frontend',C.green]];
+$('#cgrid').innerHTML=CT.map(([n,c],i)=>`<button class="ct" id="ct${i}" style="background:${c}">${n}<small>container ${i+1} · running</small></button>`).join('');
+let wMode=0,wUp=0,wTot=0,wVis=false;const down=new Set();
+function wUpd(){$('#downN').textContent=down.size;$('#avail').textContent=(wTot?Math.round(100*wUp/wTot):100)+'%'}
+function fix(i,auto){if(!down.has(i))return;down.delete(i);const el=$('#ct'+i);el.classList.remove('down');el.classList.add('heal');el.querySelector('small').textContent=`container ${i+1} · ${auto?'restarted by Kubernetes':'restarted by you'}`;setTimeout(()=>el.classList.remove('heal'),800);wUpd()}
+$('#cgrid').addEventListener('click',e=>{const b=e.target.closest('.ct');if(b)fix(+b.id.slice(2),false)});
+$('#whyT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wMode=+b.dataset.m;wUp=0;wTot=0;$('#whyT').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ $('#whyHint').textContent=wMode?'Kubernetes notices each crash and restarts it within a moment. Nobody is paged at 3 am.':'Containers crash at random. Click a red one to restart it yourself.';
+ [...down].forEach(i=>fix(i,true));$('#feat').querySelectorAll('span').forEach(s=>s.classList.toggle('on',!!wMode))});
+const FEAT=['Deploying','Scheduling','Scaling','Load balancing','Batch execution','Rollback','Monitoring','Automatic bin packing','Self-healing'];
+$('#feat').innerHTML=FEAT.map(f=>`<span>${f}</span>`).join('');
+const ioW=new IntersectionObserver(es=>{wVis=es[0].isIntersecting},{threshold:.2});ioW.observe($('#cgrid'));
+(function wTick(){if(wVis){wTot+=CT.length;wUp+=CT.length-down.size;
+ if(Math.random()<.55){const up=CT.map((_,i)=>i).filter(i=>!down.has(i));if(up.length){const i=up[Math.floor(Math.random()*up.length)];down.add(i);const el=$('#ct'+i);el.classList.add('down');el.querySelector('small').textContent=`container ${i+1} · CRASHED`;
+  if(wMode)setTimeout(()=>fix(i,true),700/SPEED)}}wUpd()}setTimeout(wTick,1300/SPEED)})();
+
+/* POD NODE CLUSTER */
+const bk=$('#blk');let bStep=0,bRun=0;const LV=[];
+(function(){const cl=mk('g',{class:'lv off'},bk);mk('rect',{x:10,y:10,width:680,height:360,rx:22,fill:'#ffffff0d',stroke:'#8fb4ff','stroke-width':2,'stroke-dasharray':'8 6'},cl);txt(cl,350,38,'Cluster','wt',{style:'font-size:17px'});
+ const nd=mk('g',{class:'lv off'},bk);[[40,'Node 1'],[365,'Node 2']].forEach(([x,n])=>{mk('rect',{x,y:55,width:295,height:300,rx:18,fill:'#ffffff12',stroke:'#ffffff55'},nd);txt(nd,x+147,82,n,'wt')});
+ const pd=mk('g',{class:'lv off'},bk);[[60,100],[200,100],[60,230],[385,100],[525,100]].forEach(([x,y],i)=>{mk('rect',{x,y,width:120,height:110,rx:14,fill:'#326CE555',stroke:'#8fb4ff','stroke-width':2},pd);txt(pd,x+60,y+20,'Pod · 10.244.0.'+(11+i),'st')});
+ const ct=mk('g',{class:'lv'},bk);[[60,100,2],[200,100,1],[60,230,1],[385,100,1],[525,100,2]].forEach(([x,y,n],i)=>{for(let j=0;j<n;j++){const yy=y+32+j*36;mk('rect',{x:x+14,y:yy,width:92,height:30,rx:6,fill:i===0&&j===0?C.amber:C.k8},ct);txt(ct,x+60,yy+20,j?'sidecar':'app','st',{fill:i===0&&j===0?'#2a1f00':'#fff'})}});
+ LV.push(ct,pd,nd,cl);[...ct.children].forEach((c,i)=>{if(i>1)c.classList.add('lv')})})();
+function bShow(s){bStep=s;LV.forEach((g,i)=>g.classList.toggle('off',i>s));[...$('#blkSteps').children].forEach((li,i)=>li.classList.toggle('on',i===s));
+ const ct=LV[0];[...ct.children].forEach((c,i)=>c.classList.toggle('off',s===0&&i>1))}
+$('#blkNext').onclick=()=>{bRun++;bShow((bStep+1)%4)};$('#blkSteps').addEventListener('click',e=>{const li=e.target.closest('li');if(li){bRun++;bShow([...li.parentNode.children].indexOf(li))}});
+$('#blkPlay').onclick=async()=>{const my=++bRun;for(let s=0;s<4;s++){bShow(s);await sleep(1500);if(my!==bRun)return}};bShow(0);
+
+/* DEPLOYMENT */
+const dT=Term($('#dT'));let DP=[],dRep=4,dVer='1.0',dBusy=false;
+function dDraw(){$('#dPods').innerHTML=DP.map(p=>`<button class="pd ${p.v==='1.0'?'v1':'v2'} ${p.dead?'dead':''} ${p.fresh?'new':''}" data-id="${p.id}">pod ${p.id}<small>${p.ip}</small><small>my-app:${p.v}</small></button>`).join('');
+ DP.forEach(p=>p.fresh=0);$('#dRep').textContent=dRep;$('#dRun').textContent=DP.filter(p=>!p.dead).length;$('#dVer').textContent='image: my-app:'+dVer;
+ $('#yRep').textContent='  replicas: '+dRep;$('#yImg').textContent='          image: my-app:'+dVer}
+const dLog=async(c,o,cls)=>{const my=dT.cur();try{if(c)await dT.cmd(c,my);if(o)await dT.out(o,cls,my)}catch(_){}};
+async function dReconcile(){while(true){const live=DP.filter(p=>!p.dead);if(live.length<dRep){await sleep(500);const p={id:hash(),ip:newIp(),v:dVer,fresh:1};DP.push(p);dDraw();await dLog(null,[`ReplicaSet: created pod ${p.id} with NEW IP ${p.ip}`],'ok')}
+ else if(live.length>dRep){const p=live[live.length-1];p.dead=1;dDraw();await sleep(600);DP=DP.filter(q=>q!==p);dDraw();await dLog(null,[`ReplicaSet: removed pod ${p.id}`],'dim')}else break}}
+$('#dPods').addEventListener('click',async e=>{const b=e.target.closest('.pd');if(!b||dBusy)return;const p=DP.find(q=>q.id===b.dataset.id);if(!p||p.dead)return;dBusy=true;
+ p.dead=1;dDraw();await dLog('kubectl delete pod '+p.id,[`pod "${p.id}" deleted`],'err');await sleep(500);DP=DP.filter(q=>q!==p);dDraw();await dReconcile();dBusy=false});
+$('#dUp').onclick=async()=>{if(dBusy||dRep>=8)return;dBusy=true;dRep++;dDraw();await dLog(`kubectl scale deployment first-deployment --replicas=${dRep}`,['deployment.apps/first-deployment scaled'],'ok');await dReconcile();dBusy=false};
+$('#dDown').onclick=async()=>{if(dBusy||dRep<=1)return;dBusy=true;dRep--;dDraw();await dLog(`kubectl scale deployment first-deployment --replicas=${dRep}`,['deployment.apps/first-deployment scaled'],'ok');await dReconcile();dBusy=false};
+async function roll(to,cmd){if(dBusy||dVer===to)return;dBusy=true;await dLog(cmd,[],'');dVer=to;
+ for(const old of DP.filter(p=>p.v!==to&&!p.dead)){const p={id:hash(),ip:newIp(),v:to,fresh:1};DP.push(p);dDraw();await dLog(null,[`Rolling update: new pod ${p.id} (${to}) is ready`],'ok');await sleep(500);
+  old.dead=1;dDraw();await sleep(600);DP=DP.filter(q=>q!==old);dDraw();await dLog(null,[`Rolling update: old pod ${old.id} removed`],'dim')}
+ await dLog(null,[`deployment "first-deployment" successfully rolled out (my-app:${to}). Zero downtime.`],'ok');dBusy=false}
+$('#dRoll').onclick=()=>roll('2.0','kubectl set image deployment/first-deployment my-app=my-app:2.0');$('#dBack').onclick=()=>roll('1.0','kubectl rollout undo deployment/first-deployment');
+(async()=>{const my=dT.reset();try{await dT.cmd('kubectl create deployment first-deployment --image=my-app:1.0 --replicas=4',my);await dT.out(['deployment.apps/first-deployment created'],'ok',my)}catch(_){}})();
+for(let i=0;i<4;i++)DP.push({id:hash(),ip:newIp(),v:'1.0'});dDraw();
+
+/* SERVICE */
+const sv=$('#sv'),svl=$('#svLog');let svMode=0,BE=[],svBusy=false,feIp='';
+const FE={x:100,y:165},SVC={x:340,y:165};
+function svDraw(){sv.innerHTML='';node(sv,'fe',{...FE,label:'Frontend pod',sub:svMode?'calls backend-svc':'calls '+feIp,color:C.amber,ink:'#2a1f00',w:170,h:60});
+ if(svMode){node(sv,'svc',{...SVC,label:'Service',sub:'backend-svc (DNS)',color:C.green,w:170,h:60});link(sv,FE,SVC)}
+ BE.forEach((b,i)=>{const p={x:640,y:60+i*105};if(svMode)link(sv,SVC,p);else if(b.ip===feIp)link(sv,FE,p);const g=node(sv,'b'+i,{...p,label:'backend '+b.id,sub:b.ip,color:b.dead?C.pink:C.violet,w:190,h:60});if(b.fresh){g.classList.add('pop');b.fresh=0}})}
+function svInit(){BE=[0,1,2].map(()=>({id:hash(),ip:newIp()}));feIp=BE[0].ip;svDraw()}
+$('#svT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||svBusy)return;svMode=+b.dataset.m;$('#svT').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));svInit();
+ logTo(svl,svMode?'The frontend now calls the DNS name backend-svc. The Service forwards to whichever backend pods are alive.':`The frontend has the backend's IP ${feIp} hard-coded.`,C.violet)});
+$('#svSend').onclick=async()=>{if(svBusy)return;svBusy=true;let ok=0,bad=0;
+ for(let i=0;i<6;i++){if(svMode){const live=BE.filter(b=>!b.dead);const k=BE.indexOf(live[i%live.length]);await move(sv,FE,SVC,C.amber,'GET',450);await move(sv,SVC,{x:640,y:60+k*105},C.green,'',450);flash(sv,'b'+k,'hit');ok++}
+  else{const k=BE.findIndex(b=>b.ip===feIp);if(k>=0){await move(sv,FE,{x:640,y:60+k*105},C.amber,'GET',600);flash(sv,'b'+k,'hit');ok++}else{await move(sv,FE,{x:400,y:320},C.pink,feIp,600);bad++}}}
+ logTo(svl,bad?`${bad} requests failed: nothing answers at ${feIp} any more. The new backend pod got a different IP.`:svMode?`All ${ok} requests answered, spread across the backend pods (load balancing).`:`All ${ok} requests went to the one pod at ${feIp}. The other pods sat idle.`,bad?C.pink:C.green);svBusy=false};
+$('#svKill').onclick=async()=>{if(svBusy)return;svBusy=true;const k=svMode?Math.floor(Math.random()*3):BE.findIndex(b=>b.ip===feIp);const kk=k<0?0:k;BE[kk].dead=1;svDraw();logTo(svl,`Backend ${BE[kk].id} (${BE[kk].ip}) died. The ReplicaSet starts a replacement…`,C.pink);
+ await sleep(900);BE[kk]={id:hash(),ip:newIp(),fresh:1};svDraw();logTo(svl,svMode?`Replacement ${BE[kk].id} got ${BE[kk].ip}. The Service picked it up automatically. Send again: everything still works.`:`Replacement got a NEW IP ${BE[kk].ip}, but the frontend still calls ${feIp}. Send again and watch it fail.`,svMode?C.green:C.pink);svBusy=false};
+svInit();
+
+/* CONFIG */
+function cfgUpd(){const v=$('#cfgIn').value;$('#cmV').textContent='  DB_PASSWORD: '+v;let b='';try{b=btoa(unescape(encodeURIComponent(v)))}catch(_){b='?'}$('#scV').textContent='  DB_PASSWORD: '+b;$('#cfgT').innerHTML=''}
+$('#cfgIn').addEventListener('input',cfgUpd);cfgUpd();const cT=Term($('#cfgT'));
+$('#cfgDec').onclick=()=>quiet((async()=>{const my=cT.reset();const b=$('#scV').textContent.split(': ')[1]||'';await cT.cmd(`echo ${b} | base64 --decode`,my);let d='';try{d=decodeURIComponent(escape(atob(b)))}catch(_){}await cT.out([d],'err',my);await cT.out(['^ readable by anyone who can read the Secret'],'dim',my)})());
+
+/* ARCHITECTURE */
+const ar=$('#ar'),arl=$('#arLog');
+const AN={kc:{x:70,y:195,label:'kubectl',sub:'you',color:C.grey,w:110},api:{x:330,y:195,label:'API server',sub:'gateway',color:C.k8,w:150},sch:{x:250,y:80,label:'Scheduler',color:C.amber,ink:'#2a1f00',w:140},
+ cm:{x:420,y:80,label:'Controller mgr',color:C.violet,w:150},etcd:{x:330,y:315,label:'etcd',sub:'cluster state',color:C.orange,w:140}};
+const WN=[{y:30,name:'Worker node A',cpu:30},{y:210,name:'Worker node B',cpu:90}];let AP=[],aBusy=false;
+function arDraw(){ar.innerHTML='';mk('rect',{x:150,y:20,width:380,height:350,rx:18,fill:'#ffffff0d',stroke:'#ffffff40','stroke-dasharray':'6 6'},ar);txt(ar,340,362,'Control plane (master)','wt',{opacity:.8});
+ link(ar,AN.kc,AN.api);link(ar,AN.api,AN.sch);link(ar,AN.api,AN.cm);link(ar,AN.api,AN.etcd);
+ WN.forEach((w,i)=>{link(ar,AN.api,{x:640,y:w.y+60});mk('rect',{x:580,y:w.y,width:300,height:160,rx:16,fill:'#ffffff12',stroke:'#ffffff40'},ar);txt(ar,730,w.y+24,w.name,'wt');
+  node(ar,'kl'+i,{x:640,y:w.y+60,label:'kubelet',color:C.green,w:100,h:40});mk('rect',{x:592,y:w.y+92,width:96,height:24,rx:6,fill:C.sky},ar);txt(ar,640,w.y+108,'kube-proxy','st');
+  mk('rect',{x:592,y:w.y+122,width:96,height:24,rx:6,fill:C.grey},ar);txt(ar,640,w.y+138,'runtime','st');
+  const cc=w.cpu>70?C.pink:w.cpu>45?C.amber:C.teal;mk('rect',{x:700,y:w.y+136,width:165,height:10,rx:5,fill:'#ffffff22'},ar);mk('rect',{x:700,y:w.y+136,width:165*w.cpu/100,height:10,rx:5,fill:cc},ar);txt(ar,782,w.y+128,'CPU '+w.cpu+'%','st');
+  AP.filter(p=>p.n===i).forEach((p,k)=>{const g=mk('g',{class:p.fresh?'pop':p.dead?'die':''},ar);mk('rect',{x:705+k*58,y:w.y+44,width:52,height:52,rx:10,fill:p.dead?C.pink:C.k8,stroke:'#fff','stroke-width':2},g);txt(g,731+k*58,w.y+74,p.dead?'✕':'pod','st');p.fresh=0})});
+ for(const k in AN)node(ar,k,AN[k])}
+const kl=i=>({x:640,y:WN[i].y+60});
+const ACT={create:async()=>{logTo(arl,'kubectl sends “create deployment web” to the API server.',C.grey);await move(ar,AN.kc,AN.api,C.grey,'create');flash(ar,'api','hit');
+  logTo(arl,'API server saves the desired state (1 pod of web) in etcd.',C.k8);await move(ar,AN.api,AN.etcd,C.orange,'save');flash(ar,'etcd','hit');
+  logTo(arl,'Scheduler sees an unscheduled pod. Node A is at 30% CPU, node B at 90%, so it picks node A.',C.amber);await move(ar,AN.api,AN.sch,C.amber,'new pod?');flash(ar,'sch','hit');await sleep(500);await move(ar,AN.sch,AN.api,C.amber,'→ node A');
+  logTo(arl,'API server tells node A’s kubelet to start the pod. The runtime pulls the image and runs it.',C.green);await move(ar,AN.api,kl(0),C.green,'start pod',800);flash(ar,'kl0','hit');AP.push({n:0,fresh:1});WN[0].cpu=Math.min(95,WN[0].cpu+15);arDraw();
+  await move(ar,kl(0),AN.api,C.green,'Running');logTo(arl,'kubelet reports “Running” back to the API server, which updates etcd.',C.green)},
+ crash:async()=>{const p=AP.find(q=>!q.dead);if(!p){logTo(arl,'No pods yet. Run kubectl create deployment first.',C.pink);return}p.dead=1;arDraw();logTo(arl,'A pod on node A crashed. kubelet reports it to the API server.',C.pink);
+  await move(ar,kl(p.n),AN.api,C.pink,'pod failed',800);AP=AP.filter(q=>q!==p);WN[p.n].cpu=Math.max(10,WN[p.n].cpu-15);arDraw();
+  logTo(arl,'Controller manager compares desired (1) with actual (0) and asks for a replacement.',C.violet);await move(ar,AN.api,AN.cm,C.violet,'0/1');flash(ar,'cm','hit');await move(ar,AN.cm,AN.api,C.violet,'create pod');
+  const n=WN[0].cpu<=WN[1].cpu?0:1;logTo(arl,`Scheduler picks the node with the most free CPU (node ${n?'B':'A'}).`,C.amber);await move(ar,AN.api,AN.sch,C.amber,'where?');await move(ar,AN.sch,AN.api,C.amber,'node '+(n?'B':'A'));
+  await move(ar,AN.api,kl(n),C.green,'start pod',800);AP.push({n,fresh:1});WN[n].cpu=Math.min(95,WN[n].cpu+15);arDraw();logTo(arl,'Healed. The cluster is back to its desired state without anyone touching it.',C.green)},
+ nodes:async()=>{logTo(arl,'kubectl get nodes: the API server reads node status from etcd.',C.k8);await move(ar,AN.kc,AN.api,C.grey,'get nodes');await move(ar,AN.api,AN.etcd,C.orange,'read');await move(ar,AN.etcd,AN.api,C.orange,'status');await move(ar,AN.api,AN.kc,C.k8,'Ready ×2');
+  logTo(arl,'NAME            STATUS   ROLES    →  node-a  Ready  worker · node-b  Ready  worker',C.k8)},
+ reset:async()=>{AP=[];WN[0].cpu=30;WN[1].cpu=90;arDraw();logTo(arl,'Reset.',C.sky)}};
+$('#acmd').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||aBusy)return;aBusy=true;try{await ACT[b.dataset.a]()}finally{aBusy=false}});arDraw();
+
+/* MINIKUBE */
+const mT=Term($('#mT'));
+const MS=[['Link Minikube to your Docker images',[['minikube docker-env',['export DOCKER_HOST="tcp://127.0.0.1:…"','# To point your shell to minikube’s docker-daemon, run:','# eval $(minikube -p minikube docker-env)'],'dim'],['eval $(minikube -p minikube docker-env)',[],'']],0],
+ ['Build the Spring Boot image (with its Dockerfile)',[['docker build -t springboot-k8s-app:1.0 .',['Successfully tagged springboot-k8s-app:1.0'],'ok'],['docker images',['REPOSITORY            TAG   IMAGE ID','springboot-k8s-app    1.0   7c1f…'],'']],1],
+ ['Create the Deployment',[['kubectl create deployment spring-boot-k8s --image=springboot-k8s-app:1.0 --port=8080',['deployment.apps/spring-boot-k8s created'],'ok'],['kubectl get deployments',['NAME              READY   UP-TO-DATE   AVAILABLE','spring-boot-k8s   1/1     1            1'],''],['kubectl get pods',['NAME                               READY   STATUS','spring-boot-k8s-58dc4b544f-rpxjq   1/1     Running'],''],['kubectl logs spring-boot-k8s-58dc4b544f-rpxjq',['Started application … Tomcat started on port 8080'],'ok']],[2,3]],
+ ['Expose it with a NodePort Service',[['kubectl expose deployment spring-boot-k8s --type=NodePort',['service/spring-boot-k8s exposed'],'ok'],['kubectl get svc',['NAME              TYPE       PORT(S)','spring-boot-k8s   NodePort   8080:3xxxx/TCP'],'']],4],
+ ['Get the URL (tunnel)',[['minikube service spring-boot-k8s --url',['http://127.0.0.1:<port>'],'ok']],5],
+ ['Open the URL in your browser',[['curl http://127.0.0.1:<port>/',['HTTP/1.1 200 OK  (your app answers from inside the pod)'],'ok']],null],
+ ['Watch it in the dashboard',[['minikube dashboard',['Enabling dashboard … Opening in your default browser'],'ok']],6],
+ ['Delete the Service',[['kubectl delete service spring-boot-k8s',['service "spring-boot-k8s" deleted'],'dim']],-4],
+ ['Delete the Deployment',[['kubectl delete deployment spring-boot-k8s',['deployment.apps "spring-boot-k8s" deleted'],'dim']],-2],
+ ['Stop Minikube (keeps your data)',[['minikube stop',['Stopping node "minikube" …','1 node stopped.'],'dim']],'stop'],
+ ['Delete Minikube (removes everything)',[['minikube delete',['Deleting "minikube" …','Removed all traces of the "minikube" cluster.'],'dim']],'del']];
+$('#mSteps').innerHTML=MS.map(s=>`<li>${s[0]}</li>`).join('');let mI=0,mBusy=false;
+const mOn=(i,on)=>$('#mi'+i).classList.toggle('on',on);
+function mReset(){mT.reset();mI=0;for(let i=0;i<7;i++)mOn(i,false);$('#mk').classList.remove('off');[...$('#mSteps').children].forEach(li=>li.className='')}
+async function mStep(){if(mI>=MS.length||mBusy)return false;mBusy=true;const lis=[...$('#mSteps').children];lis.forEach((l,j)=>l.classList.toggle('on',j===mI));const [,cmds,eff]=MS[mI];const my=mT.cur();
+ try{for(const [c,o,cls] of cmds){await mT.cmd(c,my);if(o.length)await mT.out(o,cls,my)}
+  if(typeof eff==='number'&&eff>=0)mOn(eff,true);else if(Array.isArray(eff))eff.forEach(i=>mOn(i,true));else if(eff===-4){mOn(4,false);mOn(5,false)}else if(eff===-2){mOn(2,false);mOn(3,false);mOn(6,false)}
+  else if(eff==='stop')$('#mk').classList.add('off');else if(eff==='del'){for(let i=0;i<7;i++)mOn(i,false)}
+  lis[mI].classList.remove('on');lis[mI].classList.add('done');mI++}catch(_){}mBusy=false;return true}
+$('#mNext').onclick=()=>mStep();$('#mReset').onclick=mReset;
+$('#mAll').onclick=async()=>{if(mI>=MS.length)mReset();while(mI<MS.length){if(!(await mStep()))break;await sleep(500)}};
+}
+</script>
+</body></html>
