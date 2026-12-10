@@ -153,6 +153,9 @@ reliability, maintainability, and clean architecture.
     <img src="https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonaws&logoColor=white"
          alt="AWS Badge"/>
   </a>
+  <a href="https://temptation4.github.io/temptation4/aws-animated.html">
+    <img src="https://img.shields.io/badge/AWS_Guide-Animated-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white"/>
+  </a>
   <a href="https://temptation4.github.io/temptation4/docker-animated.html">
     <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white"/>
   </a>
