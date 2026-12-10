@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS, Animated</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright, hands-on classroom explainer for Java developers moving to the cloud
+   IDEA: a rented city: instead of building your own power plant (servers), you plug into the cloud's grid and pay per use
+   PICTURE: a live cloud architecture: users, load balancer, servers in two zones, database and storage reacting to spikes and outages
+   COLOUR and TYPE: cloud orange on deep navy, one candy accent per topic band; Sora + DM Sans + JetBrains Mono
+   LAYOUT: hero demo, section links with speed control, full-width coloured bands each holding a working demo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#141a2a,#eef2fb);--mute:light-dark(#525a70,#a6aec6);--card:light-dark(#ffffff,#181d2e);--line:light-dark(#e2e6ef,#2b3148);
+--aws:#ff9900;--teal:#06d6a0;--pink:#ff4d6d;--amber:#ffb703;--violet:#8338ec;--orange:#fb5607;--sky:#00b4d8;--blue:#3a86ff;--hero:light-dark(#1a2333,#0b1220)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}h2{font-size:clamp(28px,4vw,42px)}h3{font-size:20px}p{max-width:72ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+.card{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 1px 0 var(--line),0 8px 24px light-dark(#1a233314,#0006)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.wrap2{display:grid;gap:16px;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}@media(max-width:900px){.wrap2{grid-template-columns:1fr}}
+.btn{font:600 15px "DM Sans",sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--ink);color:var(--bg)}.btn.c{color:#fff}
+.btn:focus-visible,input:focus-visible,.tabs button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em;overflow-wrap:anywhere;background:light-dark(#eef1f8,#262b40);padding:1px 6px;border-radius:6px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
+.fig{position:relative}.fig>svg{display:block;width:100%;height:auto}.dk{background:var(--hero);border-radius:22px;padding:10px}
+.code{background:#0d1117;border-radius:14px;padding:14px;font:500 13px/1.6 "JetBrains Mono",monospace;color:#d6e4ff;margin:0;white-space:pre;overflow-x:auto;tab-size:2}
+.term{background:#0d1117;color:#d6e4ff;font:500 13px/1.55 "JetBrains Mono",monospace;border-radius:14px;padding:12px 14px;overflow:auto;white-space:pre-wrap}
+.log{min-height:52px;border-radius:14px;padding:12px 16px;display:flex;gap:10px;align-items:center;font-weight:500;background:var(--card)}.log i{width:12px;height:12px;border-radius:50%;flex:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tabs button{font:600 15px "DM Sans",sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--aws);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true],.tabs button[aria-pressed=true]{background:var(--aws);color:#1a1a1a}
+.link{stroke:#ffffff40;stroke-width:3;fill:none;stroke-dasharray:6 8;animation:march 1.2s linear infinite}@keyframes march{to{stroke-dashoffset:-28}}
+.nl{font:700 14px Sora,sans-serif;text-anchor:middle}.ns{font:500 11px "DM Sans",sans-serif;text-anchor:middle;opacity:.92}
+.pl{font:700 12px "JetBrains Mono",monospace;fill:#fff;paint-order:stroke;stroke:#0009;stroke-width:4px}.wt{font:700 13px Sora,sans-serif;fill:#fff;text-anchor:middle}.st{font:600 11px "DM Sans",sans-serif;fill:#fff;text-anchor:middle}
+.node rect{transition:filter .3s,fill .4s}.node.hit rect{filter:drop-shadow(0 0 14px #06d6a0)}.node.miss rect{filter:drop-shadow(0 0 14px #ff4d6d)}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .55s cubic-bezier(.2,1.5,.4,1) both}@keyframes pop{from{transform:scale(0);opacity:0}}
+.hid{opacity:0;transition:opacity .5s}
+#fl .nl,#pi .nl{font-size:15.5px}#fl .ns,#pi .ns{font-size:12px}
+.copy{float:right;font:600 12px "DM Sans",sans-serif;border:0;border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer;background:#ffffff22;color:#fff;margin:-4px -4px 0 8px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-family:Sora,sans-serif;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head><body>
+
+<style>.hero{background:var(--hero);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 85% 0%,#ff990055,transparent),radial-gradient(500px 280px at 5% 100%,#3a86ff33,transparent);pointer-events:none}
+.hero .in{position:relative;display:grid;gap:24px;grid-template-columns:minmax(0,4fr) minmax(0,8fr);align-items:center}@media(max-width:900px){.hero .in{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(36px,5.5vw,60px)}.hero h1 span{color:var(--aws)}.hero p{color:#d6deec}.hero .log{background:#ffffff12;color:#fff;margin-top:10px}
+.hstat{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.hstat div{background:#ffffff14;border-radius:14px;padding:8px 14px}.hstat b{display:block;font:700 22px Sora,sans-serif}.hstat small{color:#c3cbdc}</style>
+<header class="band hero"><div class="in">
+ <div>
+  <h1>AWS, <span>animated</span></h1>
+  <p>Amazon Web Services is a cloud platform where you host, build, deploy and scale apps <b>without buying servers</b>. You rent virtual machines, databases, storage and queues by the hour and let AWS run the hardware.</p>
+  <div class="hstat"><div><b id="hsI">2</b><small>EC2 instances</small></div><div><b id="hsA">2/2</b><small>healthy zones</small></div><div><b id="hsD">AZ-a</b><small>RDS primary</small></div><div><b id="hsS">0</b><small>files in S3</small></div></div>
+  <div class="row"><button class="btn c" style="background:var(--aws);color:#1a1a1a" id="hSpike">Traffic spike</button><button class="btn c" style="background:var(--pink)" id="hAz">Zone outage</button><button class="btn c" style="background:#0a9f77" id="hUp">Upload a photo</button><button class="btn" style="background:#fff;color:#1a2333" id="hReset">Reset</button></div>
+ </div>
+ <div><div class="fig" style="background:#ffffff0d;border-radius:22px;padding:10px"><svg id="hero" viewBox="0 0 900 390" role="img" aria-label="Cloud architecture: users, load balancer, EC2 instances in two availability zones, RDS and S3"></svg></div>
+  <div class="log" id="hlog"><i style="background:var(--aws)"></i><span>Traffic flows through the load balancer to servers in two zones. Try a spike or an outage.</span></div></div>
+</div></header>
+
+<style>.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}.nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1340px;margin:auto}.nav a{padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;background:light-dark(#f2f2f6,#1e2336)}.nav a:hover{background:var(--aws);color:#1a1a1a}
+.spd{display:flex;gap:4px;align-items:center;margin-left:auto;flex:none;font-weight:700;font-size:14px;padding-left:10px}.spd button{font:600 13px "DM Sans",sans-serif;min-height:38px;padding:6px 12px;border-radius:999px;border:0;background:light-dark(#f2f2f6,#1e2336);color:var(--ink);cursor:pointer}.spd button[aria-pressed=true]{background:var(--ink);color:var(--bg)}@media(max-width:900px){.nav{position:static}}</style>
+<nav class="nav"><div class="scroll">
+<a href="#story">The story</a><a href="#svc">Service explorer</a><a href="#videos">Console walkthroughs</a><a href="#flows">Deployment flows</a><a href="#proddeploy">Prod deployment</a><a href="#prod">Prod issues &amp; fixes</a><a href="#cheat">Cheat sheet</a>
+<span class="spd" id="spd">Speed <button data-s=".5">Slow</button><button data-s="1" aria-pressed="true">Normal</button><button data-s="1.8">Fast</button></span>
+</div></nav>
+
+<style>.b-story{background:light-dark(#fff6ea,#1f1708)}.sb{opacity:0;transition:opacity .3s;transform-box:fill-box;transform-origin:center}.sb.on{opacity:1;animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+.sbt{font:700 15px "DM Sans",sans-serif;fill:#1d2b3a;text-anchor:middle}.bxT{font:700 13px "DM Sans",sans-serif;fill:#fff;text-anchor:middle}.bxS{font:600 10px "JetBrains Mono",monospace;fill:#fff;text-anchor:middle}
+.shk{animation:shk .4s 3}@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}</style>
+<section class="band b-story" id="story"><div class="in">
+ <h2>The story: buying servers vs renting the cloud</h2>
+ <p>A small startup launches its shopping app. Watch the same year twice: once with <b>its own server in the office</b>, once <b>on AWS</b>.</p>
+ <div class="card" style="margin-top:14px;padding:14px">
+  <div class="fig" style="border-radius:18px;overflow:hidden"><svg id="as" viewBox="0 0 1000 480" role="img" aria-label="Animated story comparing an own server in the office with AWS"></svg></div>
+  <div class="row" style="margin-top:12px"><div class="tabs" id="asBtns" style="margin:0"><button data-m="without" aria-pressed="false">Without AWS</button><button data-m="with" aria-pressed="false">With AWS</button><button data-m="all" aria-pressed="false">Full story</button></div>
+   <div class="log" id="asCap" style="flex:1 1 320px;background:light-dark(#fff3e0,#2a2010)"><i style="background:var(--aws)"></i><span>Press a button to start.</span></div></div>
+ </div>
+</div></section>
+
+<style>.b-svc{background:light-dark(#eef4ff,#0f1a30)}
+.sgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.sbtn{border:0;border-radius:14px;padding:12px;text-align:left;cursor:pointer;color:#fff;font:700 15px Sora,sans-serif;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .2s,box-shadow .2s}
+.sbtn small{font:500 12px "DM Sans",sans-serif;opacity:.92}.sbtn[aria-pressed=true]{transform:translateY(-3px);box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.cat{font:700 13px "DM Sans",sans-serif;color:var(--mute);margin:14px 0 6px}
+.sd h3{font-size:26px;margin-bottom:4px}.sd .tag{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:700;font-size:13px;color:#fff;margin-bottom:10px}
+.sd h4{font:700 16px Sora,sans-serif;margin:16px 0 6px}.sd ul,.sd ol{margin:0;padding-left:20px}.sd li{margin:3px 0}
+.kv{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 12px;font-size:15px}.kv b{font-weight:700}</style>
+<section class="band b-svc" id="svc"><div class="in">
+ <h2>Service explorer: the AWS services that matter most</h2>
+ <p>Pick a service to see what it is, when to use it, how to create it (from your guide), working code and production tips.</p>
+ <div class="wrap2" style="margin-top:14px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)">
+  <div id="sgridW"></div>
+  <div class="card sd" id="sd"></div>
+ </div>
+</div></section>
+
+<style>.b-vid{background:light-dark(#f3efff,#18132e)}
+.player{background:#0d1117;border-radius:20px;padding:10px;box-shadow:0 20px 50px #0004}
+.screen{position:relative;aspect-ratio:16/10;background:#f4f6fa;border-radius:12px;overflow:hidden;color:#16191f;font:14px/1.4 "DM Sans",sans-serif}
+@media(max-width:600px){.screen{aspect-ratio:auto;min-height:420px}}
+.cbar{height:36px;background:#232f3e;color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;font-weight:700;font-size:13px}.cbar i{width:10px;height:10px;border-radius:50%;background:#ff5f57;box-shadow:16px 0 0 #febc2e,32px 0 0 #28c840;margin-right:36px}
+.cbar span{opacity:.75;font-weight:500}.crumb{padding:8px 16px;font-size:12px;color:#5f6b7a;border-bottom:1px solid #e3e6eb;background:#fff}
+.cbody{padding:14px 18px;display:grid;gap:9px;align-content:start}.ctitle{font:700 19px Sora,sans-serif;margin:0}
+.fld{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:10px;align-items:center;background:#fff;border:1px solid #e3e6eb;border-radius:8px;padding:7px 10px;transition:box-shadow .2s}
+.fld.on{box-shadow:0 0 0 3px #ff990088}.fld label{font-weight:700;font-size:13px;color:#414d5c}
+.fv{min-height:28px;border:1px solid #c6ccd5;border-radius:6px;padding:4px 8px;font:13px "JetBrains Mono",monospace;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fv.sel::after{content:"▾";color:#5f6b7a}.fv.chk::before{content:"☐";margin-right:6px}.fv.chk.done::before{content:"☑";color:#0972d3}
+.go{justify-self:end;background:#ff9900;color:#16191f;border:0;border-radius:20px;padding:8px 20px;font:700 14px "DM Sans",sans-serif;transition:transform .15s}.go.press{transform:scale(.94)}
+.toast{position:absolute;left:18px;right:18px;bottom:16px;background:#037f0c;color:#fff;border-radius:10px;padding:12px 14px;font-weight:700;animation:pop .4s both}
+.cterm{position:absolute;inset:36px 0 0;background:#0d1117;color:#d6e4ff;font:500 13px/1.55 "JetBrains Mono",monospace;padding:14px;overflow:auto;white-space:pre-wrap}.cterm .ok{color:#3fdc9c}.cterm .ps{color:#58a6ff}
+.cur{position:absolute;left:50%;top:50%;width:22px;height:22px;pointer-events:none;transition:left .55s cubic-bezier(.4,0,.2,1),top .55s cubic-bezier(.4,0,.2,1);z-index:3;filter:drop-shadow(0 2px 3px #0006)}
+.ripple{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #ff9900;animation:rip .5s forwards;pointer-events:none;z-index:2}@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.pbar{height:8px;background:#ffffff22;border-radius:4px;margin:10px 4px 6px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--aws);transition:width .3s}
+.pctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px}.pctl button{min-height:40px;border:0;border-radius:999px;padding:6px 14px;font:700 14px "DM Sans",sans-serif;cursor:pointer;background:#ffffff1c;color:#fff}.pctl button.pri{background:var(--aws);color:#1a1a1a}
+.chap{display:flex;gap:6px;flex-wrap:wrap;padding:4px}.chap button{font:600 12px "DM Sans",sans-serif;border:0;border-radius:999px;padding:5px 10px;min-height:32px;cursor:pointer;background:#ffffff14;color:#cfd8e8}.chap button.on{background:#ffffff38;color:#fff}
+.vcap{color:#fff;padding:6px 8px 2px;font-weight:600;min-height:44px}</style>
+<section class="band b-vid" id="videos"><div class="in">
+ <h2>Console walkthroughs: how to create each service</h2>
+ <p>Short animated “videos” that click through the console steps from your guide, then show the code or commands. The screens are simplified illustrations of the console, not screenshots.</p>
+ <div class="tabs" id="vT"></div>
+ <div class="wrap2">
+  <div class="player"><div class="screen" id="scr"></div><div class="vcap" id="vcap"></div><div class="pbar"><i id="pb"></i></div>
+   <div class="pctl"><button class="pri" id="vPlay">▶ Play</button><button id="vPrev">◀ Prev step</button><button id="vNext">Next step ▶</button><button id="vRe">↺ Restart</button><span id="vPos" style="color:#cfd8e8;font-size:13px;margin-left:auto"></span></div>
+   <div class="chap" id="vChap"></div></div>
+  <div class="card"><h3 id="vTitle"></h3><p id="vDesc" style="margin-top:0;color:var(--mute)"></p><div id="vCode"></div></div>
+ </div>
+</div></section>
+
+<style>.b-flow{background:light-dark(#e9fbf3,#0c2219)}#flSteps li{padding:5px 8px;border-radius:8px;transition:background .3s;font-size:15px}#flSteps li.on{background:light-dark(#d4f7e9,#173a30)}</style>
+<section class="band b-flow" id="flows"><div class="in">
+ <h2>Deployment and service flows</h2>
+ <p>How a Spring Boot app gets from your laptop to AWS in each style from the guide, plus how the messaging and secrets services talk. Pick one and press play.</p>
+ <div class="tabs" id="flT"></div>
+ <div class="wrap2">
+  <div><div class="fig dk"><svg id="fl" viewBox="0 0 900 380" role="img" aria-label="Animated AWS flow diagram"></svg></div>
+   <div class="row" style="margin-top:10px"><button class="btn c" style="background:#0a9f77" id="flPlay">Play this flow</button><div class="log" id="flLog" style="flex:1 1 280px"><i style="background:#0a9f77"></i><span>Pick a flow.</span></div></div></div>
+  <div class="card"><h3 id="flTitle"></h3><p id="flDesc" style="margin-top:0;color:var(--mute);font-size:15px"></p><ol id="flSteps" style="padding-left:22px;margin:0"></ol></div>
+ </div>
+</div></section>
+
+<style>.b-pd{background:light-dark(#eef3ff,#0d1530)}.pdT button[aria-pressed=true]{background:var(--aws);color:#1a1a1a}#pdSteps li,#arSteps li{padding:4px 8px;border-radius:8px;transition:background .3s;font-size:15px}#pdSteps li.on,#arSteps li.on{background:light-dark(#dfe8ff,#1c2a52)}
+.setup{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.setup .card h3{font-size:17px;display:flex;gap:10px;align-items:center}.setup .card h3 b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px Sora,sans-serif}
+.setup ul{margin:0;padding-left:20px;font-size:15px}.setup li{margin:3px 0}
+#pdsvg .nl,#ar .nl{font-size:15px}#pdsvg .ns,#ar .ns{font-size:11.5px}</style>
+<section class="band b-pd" id="proddeploy"><div class="in">
+ <h2>Production deployment, end to end</h2>
+ <p>How a real team ships a Spring Boot service to production on AWS: every merge to <code>main</code> is built, tested, deployed to staging, approved, then released to production with a <b>blue/green canary</b> that rolls back by itself if errors rise.</p>
+ <h3 style="margin-top:20px">1 · The pipeline</h3>
+ <div class="row pdT" id="pdT" style="margin:10px 0"><button class="btn c" style="background:#0a9f77" data-m="ok" aria-pressed="false">▶ Play: good release</button><button class="btn c" style="background:var(--pink)" data-m="bad" aria-pressed="false">▶ Play: bad release (auto rollback)</button></div>
+ <div class="wrap2" style="grid-template-columns:minmax(0,8fr) minmax(0,4fr)">
+  <div><div class="fig dk"><svg id="pdsvg" viewBox="0 0 1100 560" role="img" aria-label="Animated CI/CD pipeline: GitHub, CodePipeline, CodeBuild, ECR, staging, approval, CodeDeploy blue/green to ECS"></svg></div>
+   <div class="log" id="pdLog" style="margin-top:10px"><i style="background:var(--aws)"></i><span>Press play.</span></div></div>
+  <div class="card"><h3 id="pdTitle" style="font-size:18px">Steps</h3><ol id="pdSteps" style="padding-left:22px;margin:0"></ol></div>
+ </div>
+ <h3 style="margin-top:28px">2 · Where it runs: production architecture</h3>
+ <div class="row" id="arT" style="margin:10px 0"><button class="btn c" style="background:var(--blue)" data-m="req">▶ Follow a request</button><button class="btn c" style="background:var(--violet)" data-m="boot">▶ A new task starts</button><button class="btn c" style="background:var(--pink)" data-m="az">▶ Zone A fails</button></div>
+ <div class="wrap2" style="grid-template-columns:minmax(0,8fr) minmax(0,4fr)">
+  <div><div class="fig dk"><svg id="ar" viewBox="0 0 1100 520" role="img" aria-label="Production architecture: Route 53, ALB, ECS tasks in private subnets across two zones, RDS Multi-AZ, ECR, Secrets Manager, CloudWatch"></svg></div>
+   <div class="log" id="arLog" style="margin-top:10px"><i style="background:var(--blue)"></i><span>Press a button.</span></div></div>
+  <div class="card"><h3 style="font-size:18px">What you’re looking at</h3><ol id="arSteps" style="padding-left:22px;margin:0"></ol></div>
+ </div>
+ <h3 style="margin-top:28px">Read replicas vs Multi-AZ</h3>
+ <p>Both make extra copies of your RDS database, but for different jobs. <b>Multi-AZ</b> is for <b>availability</b>: a standby you can’t query, which takes over if the primary fails. <b>Read replicas</b> are for <b>read scaling</b>: copies you <i>can</i> query, so reports and product listings don’t slow down writes. Press “Follow a request” above to see a read go to the replica.</p>
+ <div class="wrap2" style="margin-top:10px">
+  <div class="card"><table class="stack"><thead><tr><th></th><th>Multi-AZ standby</th><th>Read replica</th></tr></thead><tbody id="rrTbl"></tbody></table></div>
+  <div class="card" style="padding:16px" id="rrCode"></div>
+ </div>
+ <h3 style="margin-top:28px">3 · How to create the pipeline (one-time setup)</h3>
+ <p>Create these once, ideally as code (CloudFormation, CDK or Terraform) so staging and production are identical.</p>
+ <div class="setup" id="setup"></div>
+ <h3 style="margin-top:28px">The files in your repo</h3>
+ <div class="grid" id="pdFiles" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))"></div>
+ <h3 style="margin-top:28px">Policy types you will meet</h3>
+ <div class="tabs" id="polT"><button data-k="iam" aria-selected="true">IAM policy types</button><button data-k="dep" aria-selected="false">Deployment policies</button><button data-k="scale" aria-selected="false">Auto Scaling policies</button></div>
+ <div class="wrap2"><div class="card"><table class="stack"><thead><tr id="polH"></tr></thead><tbody id="polB"></tbody></table></div><div class="card" style="padding:16px" id="polCode"></div></div>
+ <h3 style="margin-top:28px">Which service does what</h3>
+ <div class="card"><table class="stack"><thead><tr><th>Service</th><th>Job in the deployment</th></tr></thead><tbody id="pdTbl"></tbody></table></div>
+</div></section>
+
+<style>.b-prod{background:light-dark(#fff0f2,#2a1018)}.inc{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.ib{border:2px solid transparent;border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer;background:var(--card);color:var(--ink);font:700 14px "DM Sans",sans-serif;min-height:60px;box-shadow:0 1px 0 var(--line)}
+.ib small{display:block;font-weight:500;color:var(--mute);font-size:12px}.ib[aria-pressed=true]{border-color:var(--pink)}
+.sev{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;color:#fff;margin-right:4px}
+.pd h4{font:700 15px Sora,sans-serif;margin:12px 0 4px}.pd ul{margin:0;padding-left:20px}.pd p{margin:.3em 0}</style>
+<section class="band b-prod" id="prod"><div class="in">
+ <h2>Production issues and how to fix them</h2>
+ <p>Real problems teams hit after going live on AWS. Pick an incident, press <b>Show the problem</b> to watch it break, then <b>Apply the fix</b>.</p>
+ <div class="inc" id="inc" style="margin-top:14px"></div>
+ <div class="wrap2" style="margin-top:16px">
+  <div><div class="fig dk"><svg id="pi" viewBox="0 0 900 340" role="img" aria-label="Animated production incident and its fix"></svg></div>
+   <div class="row" style="margin-top:10px"><button class="btn c" style="background:var(--pink)" id="piBreak">Show the problem</button><button class="btn c" style="background:#0a9f77" id="piFix">Apply the fix</button></div>
+   <div class="log" id="piLog" style="margin-top:10px"><i style="background:var(--pink)"></i><span>Pick an incident.</span></div></div>
+  <div class="card pd" id="pd"></div>
+ </div>
+</div></section>
+
+<style>.cs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.cs h3{display:flex;gap:10px;align-items:center}.cs h3 i{width:14px;height:14px;border-radius:4px;flex:none}</style>
+<section class="band" id="cheat"><div class="in">
+ <h2>Cheat sheet</h2>
+ <div class="cs">
+  <div class="card"><h3><i style="background:var(--aws)"></i>Set up the CLI</h3><pre class="code">aws configure        # access key, secret, region, output
+aws sts get-caller-identity   # who am I?</pre></div>
+  <div class="card"><h3><i style="background:var(--blue)"></i>EC2</h3><pre class="code">ssh -i my-key.pem ec2-user@&lt;public-dns&gt;
+wget &lt;s3-object-url&gt;
+java -jar app.jar
+aws ec2 describe-instances</pre></div>
+  <div class="card"><h3><i style="background:#0a9f77"></i>S3</h3><pre class="code">aws s3 mb s3://my-bucket --region ap-south-1
+aws s3 cp app.jar s3://my-bucket/
+aws s3 ls s3://my-bucket
+aws s3 presign s3://my-bucket/app.jar</pre></div>
+  <div class="card"><h3><i style="background:var(--violet)"></i>RDS &amp; Secrets</h3><pre class="code">aws rds create-db-instance --db-instance-identifier mydbinstance \
+  --db-instance-class db.t3.micro --engine mysql \
+  --master-username admin --master-user-password yourpassword \
+  --allocated-storage 20
+aws secretsmanager create-secret --name myapp/db/credentials \
+  --secret-string '{"username":"admin","password":"admin123"}'</pre></div>
+  <div class="card"><h3><i style="background:var(--orange)"></i>Containers</h3><pre class="code">aws ecr create-repository --repository-name springboot-app
+aws ecr get-login-password --region us-east-1 | docker login \
+  --username AWS --password-stdin &lt;acct&gt;.dkr.ecr.us-east-1.amazonaws.com
+docker tag springboot-app:latest &lt;repo-uri&gt;:latest
+docker push &lt;repo-uri&gt;:latest
+aws eks update-kubeconfig --name demo --region us-east-1</pre></div>
+  <div class="card"><h3><i style="background:var(--pink)"></i>Messaging &amp; Lambda</h3><pre class="code">aws sqs create-queue --queue-name orders-queue
+aws sns create-topic --name user-signup
+aws sns publish --topic-arn &lt;arn&gt; --message "User John has signed up"
+aws lambda invoke --function-name my-fn out.json
+aws logs tail /aws/lambda/my-fn --follow</pre></div>
+ </div>
+</div></section>
+
+<script type="text/plain" id="c-ec2">
+# 1. Connect (the guide uses PuTTY; on Mac/Linux use ssh)
+chmod 400 my-key.pem
+ssh -i my-key.pem ec2-user@ec2-18-22-185-xx.ap-south-1.compute.amazonaws.com
+
+# 2. Check / install Java
+whoami
+java -version
+sudo yum install -y java-17-amazon-corretto
+sudo alternatives --config java
+
+# 3. Download the JAR you uploaded to S3 and run it
+wget https://my-bucket.s3.ap-south-1.amazonaws.com/springboot-app.jar
+java -jar springboot-app.jar
+
+# 4. Open http://<EC2-public-IP>:8080/<endpoint> in the browser
+#    (security group must allow inbound TCP 8080)
+</script>
+<script type="text/plain" id="c-s3cfg">
+# application.yml
+aws:
+  region: ap-south-1
+  bucket-name: your-s3-bucket-name
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+// S3Config.java  (AWS SDK v2: software.amazon.awssdk:s3)
+@Configuration
+public class S3Config {
+  @Value("${aws.region}")
+  private String region;
+
+  @Bean
+  public S3Client s3Client() {
+    return S3Client.builder()
+        .region(Region.of(region))
+        .credentialsProvider(DefaultCredentialsProvider.create())
+        .build();
+  }
+}
+</script>
+<script type="text/plain" id="c-s3svc">
+@Service
+public class S3Service {
+  @Value("${aws.bucket-name}")
+  private String bucketName;
+  private final S3Client s3Client;
+
+  public S3Service(S3Client s3Client) { this.s3Client = s3Client; }
+
+  public String uploadFile(MultipartFile file) throws IOException {
+    String key = file.getOriginalFilename();
+    PutObjectRequest put = PutObjectRequest.builder()
+        .bucket(bucketName).key(key)
+        .contentType(file.getContentType()).build();
+    s3Client.putObject(put,
+        RequestBody.fromInputStream(file.getInputStream(), file.getSize()));
+    return "File uploaded: " + key;
+  }
+
+  public ResponseEntity<byte[]> downloadFile(String filename) {
+    GetObjectRequest get = GetObjectRequest.builder()
+        .bucket(bucketName).key(filename).build();
+    try (ResponseInputStream<GetObjectResponse> in = s3Client.getObject(get)) {
+      return ResponseEntity.ok()
+          .header(HttpHeaders.CONTENT_DISPOSITION,
+                  "attachment; filename=\"" + filename + "\"")
+          .body(in.readAllBytes());
+    } catch (IOException e) {
+      throw new RuntimeException("Failed to download file: " + filename, e);
+    }
+  }
+}
+
+# Test
+curl -F "file=@/path/to/myfile.txt" http://localhost:8080/api/s3/upload
+curl http://localhost:8080/api/s3/download/myfile.txt -o myfile.txt
+</script>
+<script type="text/plain" id="c-ddb">
+// DynamoDBConfig.java  (spring-data-dynamodb + aws-java-sdk-dynamodb)
+@Configuration
+@EnableDynamoDBRepositories(basePackages = "com.example.dynamodb.repository")
+public class DynamoDBConfig {
+  @Bean
+  public AmazonDynamoDB amazonDynamoDB() {
+    return AmazonDynamoDBClientBuilder.standard()
+        .withRegion("us-east-1")
+        .withCredentials(new AWSStaticCredentialsProvider(
+            new BasicAWSCredentials("YOUR_ACCESS_KEY", "YOUR_SECRET_KEY")))
+        .build();
+  }
+}
+
+// User.java
+@DynamoDBTable(tableName = "Users")
+public class User {
+  private String userId, name, email;
+
+  @DynamoDBHashKey(attributeName = "userId")
+  public String getUserId() { return userId; }
+  public void setUserId(String userId) { this.userId = userId; }
+
+  @DynamoDBAttribute(attributeName = "name")
+  public String getName() { return name; }
+  public void setName(String name) { this.name = name; }
+
+  @DynamoDBAttribute(attributeName = "email")
+  public String getEmail() { return email; }
+  public void setEmail(String email) { this.email = email; }
+}
+
+// UserRepository.java
+@EnableScan
+public interface UserRepository extends CrudRepository<User, String> {}
+
+// UserController.java
+@RestController
+@RequestMapping("/users")
+public class UserController {
+  @Autowired private UserService userService;
+
+  @PostMapping
+  public User create(@RequestBody User user) { return userService.save(user); }
+
+  @GetMapping("/{userId}")
+  public Optional<User> get(@PathVariable String userId) {
+    return userService.getById(userId);
+  }
+}
+</script>
+<script type="text/plain" id="c-iam">
+// Policy for the app's group: only what it needs (least privilege)
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["dynamodb:GetItem", "dynamodb:PutItem",
+                 "dynamodb:UpdateItem", "dynamodb:Query", "dynamodb:Scan"],
+      "Resource": "arn:aws:dynamodb:us-east-1:123456789012:table/Users"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "sns:Publish",
+      "Resource": "arn:aws:sns:us-east-1:123456789012:user-signup"
+    }
+  ]
+}
+// The guide attaches AdministratorAccess to learn quickly.
+// In real projects, attach a narrow policy like this one, and on
+// EC2/ECS/Lambda use an IAM ROLE instead of access keys.
+</script>
+<script type="text/plain" id="c-rds">
+# CLI (Option 2 in the guide)
+aws rds create-db-instance \
+  --db-instance-identifier mydbinstance \
+  --db-instance-class db.t3.micro \
+  --engine mysql \
+  --master-username admin \
+  --master-user-password yourpassword \
+  --allocated-storage 20
+
+# application.yml
+spring:
+  datasource:
+    url: jdbc:mysql://your-rds-endpoint.amazonaws.com:3306/mydb
+    username: admin
+    password: yourpassword        # better: load from Secrets Manager
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+</script>
+<script type="text/plain" id="c-sec">
+<!-- pom.xml -->
+<dependency>
+  <groupId>software.amazon.awssdk</groupId>
+  <artifactId>secretsmanager</artifactId>
+</dependency>
+
+// Read the secret at startup (AWS SDK v2)
+SecretsManagerClient client = SecretsManagerClient.builder()
+    .region(Region.US_EAST_1)
+    .build();
+
+String json = client.getSecretValue(GetSecretValueRequest.builder()
+        .secretId("myapp/db/credentials")
+        .build())
+    .secretString();          // {"username":"admin","password":"..."}
+
+Map<String, String> creds = new ObjectMapper().readValue(json, Map.class);
+dataSource.setUsername(creds.get("username"));
+dataSource.setPassword(creds.get("password"));
+
+# CLI
+aws secretsmanager create-secret --name myapp/db/credentials \
+  --secret-string '{"username":"admin","password":"admin123"}'
+</script>
+<script type="text/plain" id="c-sqs">
+// AWS SDK v2: software.amazon.awssdk:sqs
+SqsClient sqs = SqsClient.builder().region(Region.AP_SOUTH_1).build();
+String queueUrl = "https://sqs.ap-south-1.amazonaws.com/123456789012/orders-queue";
+
+// Producer
+sqs.sendMessage(SendMessageRequest.builder()
+    .queueUrl(queueUrl)
+    .messageBody("{\"orderId\":\"123\"}")
+    .build());
+
+// Consumer: long-poll, process, then DELETE (otherwise it comes back)
+List<Message> msgs = sqs.receiveMessage(ReceiveMessageRequest.builder()
+    .queueUrl(queueUrl)
+    .maxNumberOfMessages(10)
+    .waitTimeSeconds(20)
+    .build()).messages();
+
+for (Message m : msgs) {
+  process(m.body());
+  sqs.deleteMessage(DeleteMessageRequest.builder()
+      .queueUrl(queueUrl).receiptHandle(m.receiptHandle()).build());
+}
+// FIFO queue: name ends in .fifo and every message needs a messageGroupId
+</script>
+<script type="text/plain" id="c-sns">
+// AWS SDK v2: software.amazon.awssdk:sns
+SnsClient sns = SnsClient.builder().region(Region.AP_SOUTH_1).build();
+String topicArn = "arn:aws:sns:ap-south-1:123456789012:user-signup";
+
+// Subscribe an email address and an SQS queue (one-time setup)
+sns.subscribe(SubscribeRequest.builder()
+    .topicArn(topicArn).protocol("email").endpoint("admin@example.com").build());
+sns.subscribe(SubscribeRequest.builder()
+    .topicArn(topicArn).protocol("sqs")
+    .endpoint("arn:aws:sqs:ap-south-1:123456789012:signup-log").build());
+
+// Publish once: every subscriber gets it
+sns.publish(PublishRequest.builder()
+    .topicArn(topicArn)
+    .message("User John has signed up")
+    .build());
+</script>
+<script type="text/plain" id="c-lambda">
+// Handler from the guide (aws-lambda-java-core)
+public class MyHandler implements RequestHandler<Map<String, Object>, String> {
+  @Override
+  public String handleRequest(Map<String, Object> event, Context context) {
+    context.getLogger().log("event: " + event);
+    return "Hello from Lambda!";
+  }
+}
+
+# Console handler field:  com.example.MyHandler::handleRequest
+# Build a fat jar (maven-shade-plugin) and upload it, then:
+aws lambda invoke --function-name my-fn out.json && cat out.json
+
+# After adding an API Gateway trigger:
+curl https://abc123.execute-api.ap-south-1.amazonaws.com/default/my-fn
+</script>
+<script type="text/plain" id="c-apigw">
+# REST API -> proxy to the Beanstalk app (from the guide)
+Resource:  /book-service        (root url)
+Method:    GET  -> HTTP integration
+           http://bookapp-env.eba-xyz.ap-south-1.elasticbeanstalk.com/books
+Deploy API -> stage "prod"
+
+# Call it
+curl https://abc123.execute-api.ap-south-1.amazonaws.com/prod/book-service
+
+# Useful settings
+#  - Throttling: rate & burst limits per stage
+#  - Auth: IAM, Cognito user pool, JWT authorizer or API keys
+#  - Integration timeout: max 29 s for REST APIs
+</script>
+<script type="text/plain" id="c-docker">
+# Dockerfile
+FROM amazoncorretto:17-alpine
+ARG JAR_FILE=target/*.jar
+COPY ${JAR_FILE} app.jar
+ENTRYPOINT ["java","-jar","/app.jar"]
+
+# Push to ECR
+aws ecr create-repository --repository-name springboot-app
+aws ecr get-login-password --region us-east-1 | docker login \
+  --username AWS --password-stdin 123456789012.dkr.ecr.us-east-1.amazonaws.com
+docker build -t springboot-app .
+docker tag springboot-app:latest 123456789012.dkr.ecr.us-east-1.amazonaws.com/springboot-app:latest
+docker push 123456789012.dkr.ecr.us-east-1.amazonaws.com/springboot-app:latest
+</script>
+<script type="text/plain" id="c-buildspec">
+# buildspec.yml  (CodeBuild)
+version: 0.2
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - REPO_URI=<your-aws-account-id>.dkr.ecr.<region>.amazonaws.com/springboot-app
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $REPO_URI
+  build:
+    commands:
+      - echo Build started on `date`
+      - mvn clean package -DskipTests
+      - docker build -t springboot-app .
+      - docker tag springboot-app:latest $REPO_URI:latest
+  post_build:
+    commands:
+      - docker push $REPO_URI:latest
+      - printf '[{"name":"springboot-container","imageUri":"%s"}]' $REPO_URI:latest > imagedefinitions.json
+artifacts:
+  files: imagedefinitions.json
+
+# appspec.yaml  (blue/green ECS deploy)
+version: 0.0
+Resources:
+  - TargetService:
+      Type: AWS::ECS::Service
+      Properties:
+        TaskDefinition: "<task-definition-name>"
+        LoadBalancerInfo:
+          ContainerName: "springboot-container"
+          ContainerPort: 8080
+</script>
+<script type="text/plain" id="c-beanstalk">
+<!-- pom.xml: package as a WAR for the Tomcat platform -->
+<packaging>war</packaging>
+
+// Main class
+@SpringBootApplication
+public class BookApp extends SpringBootServletInitializer {
+  public static void main(String[] args) { SpringApplication.run(BookApp.class, args); }
+}
+
+# Build and upload
+mvn clean package          # target/book-app.war
+# Beanstalk console: Create application -> platform Tomcat -> Upload your code
+# Or with the EB CLI:
+eb init book-app --platform tomcat --region ap-south-1
+eb create book-env
+eb deploy
+</script>
+<script type="text/plain" id="c-eks">
+# Create a cluster (eksctl) and point kubectl at it
+eksctl create cluster --name demo --region us-east-1 --nodes 2
+aws eks update-kubeconfig --name demo --region us-east-1
+kubectl get nodes
+
+# deployment.yml + service in one file
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: springboot-app }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: springboot-app } }
+  template:
+    metadata: { labels: { app: springboot-app } }
+    spec:
+      containers:
+        - name: app
+          image: 123456789012.dkr.ecr.us-east-1.amazonaws.com/springboot-app:latest
+          ports: [{ containerPort: 8080 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: springboot-app }
+spec:
+  type: LoadBalancer
+  selector: { app: springboot-app }
+  ports: [{ port: 80, targetPort: 8080 }]
+
+kubectl apply -f deployment.yml
+kubectl get svc springboot-app     # copy EXTERNAL-IP, check endpoints
+</script>
+<script type="text/plain" id="c-cw">
+# Alarm when average CPU > 80% for 2 x 5 minutes, notify an SNS topic
+aws cloudwatch put-metric-alarm \
+  --alarm-name high-cpu \
+  --namespace AWS/EC2 --metric-name CPUUtilization \
+  --dimensions Name=AutoScalingGroupName,Value=web-asg \
+  --statistic Average --period 300 --evaluation-periods 2 \
+  --threshold 80 --comparison-operator GreaterThanThreshold \
+  --alarm-actions arn:aws:sns:ap-south-1:123456789012:ops-alerts
+
+# Follow application logs
+aws logs tail /aws/lambda/my-fn --follow
+</script>
+<script type="text/plain" id="f-sg">
+# Allow the app port (and keep SSH to your IP only)
+aws ec2 authorize-security-group-ingress --group-id sg-0abc123 \
+  --protocol tcp --port 8080 --cidr 0.0.0.0/0
+aws ec2 authorize-security-group-ingress --group-id sg-0abc123 \
+  --protocol tcp --port 22 --cidr 203.0.113.10/32
+
+# Also check the app listens on all interfaces:
+server.address=0.0.0.0
+server.port=8080
+</script>
+<script type="text/plain" id="f-pool">
+# application.yml: cap each instance's pool
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 10      # instances x pool size < RDS max_connections
+      minimum-idle: 2
+      idle-timeout: 300000
+      max-lifetime: 1500000
+
+# Many instances or Lambdas? Put RDS Proxy in front and point the URL at it:
+# jdbc:mysql://my-proxy.proxy-xyz.ap-south-1.rds.amazonaws.com:3306/mydb
+</script>
+<script type="text/plain" id="f-cold">
+# Java cold starts: turn on SnapStart for published versions
+aws lambda update-function-configuration --function-name my-fn \
+  --snap-start ApplyOn=PublishedVersions
+aws lambda publish-version --function-name my-fn
+
+# Or keep N environments warm (costs money while idle)
+aws lambda put-provisioned-concurrency-config --function-name my-fn \
+  --qualifier live --provisioned-concurrent-executions 5
+
+# Also: smaller JAR, avoid heavy reflection at startup, give more memory (= more CPU)
+</script>
+<script type="text/plain" id="f-dlq">
+# Send a message to a dead-letter queue after 5 failed receives
+aws sqs create-queue --queue-name orders-dlq
+aws sqs set-queue-attributes --queue-url $ORDERS_URL --attributes '{
+  "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:ap-south-1:123456789012:orders-dlq\",\"maxReceiveCount\":\"5\"}",
+  "VisibilityTimeout": "120"
+}'
+# Visibility timeout must be longer than your processing time.
+# Alarm on ApproximateNumberOfMessagesVisible of the DLQ.
+</script>
+<script type="text/plain" id="f-ddb">
+# Switch the table to on-demand capacity
+aws dynamodb update-table --table-name Users --billing-mode PAY_PER_REQUEST
+
+// Spread writes: a high-cardinality partition key, not "status" or "date"
+// userId  ✓      country  ✗ (a few hot partitions)
+
+// The SDK retries throttled calls with backoff; tune if needed
+ClientOverrideConfiguration.builder()
+    .retryPolicy(RetryPolicy.builder().numRetries(8).build())
+    .build();
+</script>
+<script type="text/plain" id="f-iam">
+# 1. Read the exact error
+# User: arn:aws:iam::123:user/app is not authorized to perform:
+#       s3:PutObject on resource: arn:aws:s3:::my-bucket/photo.jpg
+
+# 2. Grant only that action on that resource
+{
+  "Effect": "Allow",
+  "Action": "s3:PutObject",
+  "Resource": "arn:aws:s3:::my-bucket/*"
+}
+
+# 3. Check what the app is actually running as
+aws sts get-caller-identity
+</script>
+<script type="text/plain" id="f-keys">
+# 1. Deactivate and delete the leaked key immediately
+aws iam update-access-key --user-name app --access-key-id AKIA... --status Inactive
+aws iam delete-access-key --user-name app --access-key-id AKIA...
+
+# 2. Stop using keys in code: give EC2/ECS/Lambda an IAM role.
+#    The SDK's DefaultCredentialsProvider picks it up automatically.
+S3Client s3 = S3Client.builder()
+    .credentialsProvider(DefaultCredentialsProvider.create()).build();
+
+# 3. Keep secrets in Secrets Manager, and scan commits (e.g. git-secrets)
+git secrets --install && git secrets --register-aws
+</script>
+<script type="text/plain" id="f-disk">
+# Find what's eating the disk
+df -h
+sudo du -sh /var/log/* | sort -h | tail
+
+# Rotate app logs (logback-spring.xml)
+<rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+  <fileNamePattern>logs/app.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+  <maxFileSize>50MB</maxFileSize>
+  <maxHistory>7</maxHistory>
+  <totalSizeCap>1GB</totalSizeCap>
+</rollingPolicy>
+
+# Better: ship logs to CloudWatch Logs with the CloudWatch agent,
+# and alarm on disk_used_percent > 80
+</script>
+<script type="text/plain" id="f-504">
+// API Gateway REST waits at most 29 s for the backend.
+// Long jobs: accept fast, process async, let the client poll.
+@PostMapping("/reports")
+public ResponseEntity<Map<String,String>> start(@RequestBody ReportReq req) {
+  String jobId = UUID.randomUUID().toString();
+  sqs.sendMessage(SendMessageRequest.builder()
+      .queueUrl(reportQueue).messageBody(jobId + ":" + req.toJson()).build());
+  return ResponseEntity.accepted().body(Map.of("jobId", jobId));   // 202
+}
+
+@GetMapping("/reports/{jobId}")
+public Report status(@PathVariable String jobId) { return reportRepo.find(jobId); }
+</script>
+<script type="text/plain" id="f-ecs">
+// Task definition: container port must match server.port
+"portMappings": [{ "containerPort": 8080, "protocol": "tcp" }],
+
+// Target group health check must hit a path that returns 200
+//   Path: /actuator/health     Port: traffic-port     Success: 200
+// pom.xml: spring-boot-starter-actuator
+
+// Give Spring Boot time to start before health checks count
+//   ECS service: healthCheckGracePeriodSeconds = 60
+
+# Read the crash reason
+aws ecs describe-tasks --cluster demo --tasks <task-id> \
+  --query "tasks[0].stoppedReason"
+aws logs tail /ecs/springboot-app --follow
+</script>
+<script type="text/plain" id="f-az">
+# RDS: turn on Multi-AZ (standby in another zone, automatic failover)
+aws rds modify-db-instance --db-instance-identifier mydbinstance \
+  --multi-az --apply-immediately
+
+# EC2: run the Auto Scaling group across at least two zones
+aws autoscaling update-auto-scaling-group --auto-scaling-group-name web-asg \
+  --vpc-zone-identifier "subnet-aaa,subnet-bbb" --min-size 2
+
+// App: always connect with the RDS ENDPOINT name (not an IP);
+// it moves to the standby on failover. Keep JVM DNS TTL short:
+java.security.Security.setProperty("networkaddress.cache.ttl", "30");
+</script>
+<script type="text/plain" id="f-bill">
+# Budget with an email alert at 80% of ₹5,000 per month
+aws budgets create-budget --account-id 123456789012 \
+  --budget '{"BudgetName":"monthly","BudgetLimit":{"Amount":"5000","Unit":"INR"},
+             "TimeUnit":"MONTHLY","BudgetType":"COST"}' \
+  --notifications-with-subscribers '[{"Notification":{"NotificationType":"ACTUAL",
+     "ComparisonOperator":"GREATER_THAN","Threshold":80},
+     "Subscribers":[{"SubscriptionType":"EMAIL","Address":"you@example.com"}]}]'
+
+# Find forgotten resources
+aws ec2 describe-instances --filters Name=instance-state-name,Values=running
+aws rds describe-db-instances --query "DBInstances[].DBInstanceIdentifier"
+# Stop dev instances at night, delete unused EBS volumes, Elastic IPs and NAT gateways
+</script>
+<script type="text/plain" id="f-s3pub">
+# Block all public access on the bucket (and account)
+aws s3api put-public-access-block --bucket my-bucket \
+  --public-access-block-configuration \
+  BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+
+// Share files with short-lived presigned URLs instead
+S3Presigner presigner = S3Presigner.create();
+URL url = presigner.presignGetObject(b -> b
+    .signatureDuration(Duration.ofMinutes(10))
+    .getObjectRequest(r -> r.bucket("my-bucket").key("invoice.pdf"))).url();
+</script>
+<script type="text/plain" id="p-buildspec">
+# buildspec.yml  (CodeBuild: test, build, push, hand files to the deploy stage)
+version: 0.2
+env:
+  shell: bash
+  variables:
+    REPO: 123456789012.dkr.ecr.ap-south-1.amazonaws.com/shop-api
+phases:
+  install:
+    runtime-versions:
+      java: corretto17
+  pre_build:
+    commands:
+      - TAG=${CODEBUILD_RESOLVED_SOURCE_VERSION:0:7}     # git SHA as the image tag
+      - aws ecr get-login-password | docker login --username AWS --password-stdin ${REPO%%/*}
+  build:
+    commands:
+      - mvn -B verify                                   # unit tests must pass
+      - docker build -t $REPO:$TAG .
+  post_build:
+    commands:
+      - docker push $REPO:$TAG
+      - printf '{"ImageURI":"%s"}' $REPO:$TAG > imageDetail.json          # for CodeDeploy (prod)
+      - printf '[{"name":"shop-api","imageUri":"%s"}]' $REPO:$TAG > imagedefinitions.json   # for ECS rolling (staging)
+reports:
+  unit-tests:
+    files: ['target/surefire-reports/*.xml']
+artifacts:
+  files:
+    - imageDetail.json
+    - imagedefinitions.json
+    - taskdef.json
+    - appspec.yaml
+</script>
+<script type="text/plain" id="p-taskdef">
+{
+  "family": "shop-api",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::123456789012:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::123456789012:role/shop-api-task",
+  "containerDefinitions": [{
+    "name": "shop-api",
+    "image": "<IMAGE1_NAME>",
+    "portMappings": [{ "containerPort": 8080 }],
+    "environment": [{ "name": "SPRING_PROFILES_ACTIVE", "value": "prod" }],
+    "secrets": [{
+      "name": "DB_PASSWORD",
+      "valueFrom": "arn:aws:secretsmanager:ap-south-1:123456789012:secret:prod/shop/db-AbCdEf:password::"
+    }],
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": {
+        "awslogs-group": "/ecs/shop-api",
+        "awslogs-region": "ap-south-1",
+        "awslogs-stream-prefix": "app"
+      }
+    }
+  }]
+}
+// <IMAGE1_NAME> is replaced by the pipeline with the ImageURI from imageDetail.json
+</script>
+<script type="text/plain" id="p-appspec">
+# appspec.yaml  (CodeDeploy blue/green for ECS)
+version: 0.0
+Resources:
+  - TargetService:
+      Type: AWS::ECS::Service
+      Properties:
+        TaskDefinition: <TASK_DEFINITION>       # filled in by the pipeline
+        LoadBalancerInfo:
+          ContainerName: "shop-api"
+          ContainerPort: 8080
+Hooks:
+  # Lambda that calls the green tasks on the TEST listener (:8443) before real users arrive
+  - AfterAllowTestTraffic: "arn:aws:lambda:ap-south-1:123456789012:function:shop-api-smoke-test"
+</script>
+<script type="text/plain" id="p-cli">
+# ECR repository with scan on push
+aws ecr create-repository --repository-name shop-api \
+  --image-scanning-configuration scanOnPush=true
+
+# ECS service controlled by CodeDeploy (blue/green)
+aws ecs create-service --cluster prod --service-name shop-api \
+  --task-definition shop-api --desired-count 2 --launch-type FARGATE \
+  --deployment-controller type=CODE_DEPLOY \
+  --load-balancers targetGroupArn=<tg-blue-arn>,containerName=shop-api,containerPort=8080 \
+  --network-configuration "awsvpcConfiguration={subnets=[subnet-app-a,subnet-app-b],securityGroups=[sg-app],assignPublicIp=DISABLED}"
+
+# CodeDeploy application + deployment group (canary, auto rollback on alarm)
+aws deploy create-application --application-name shop-api --compute-platform ECS
+aws deploy create-deployment-group --application-name shop-api \
+  --deployment-group-name prod --service-role-arn <codedeploy-role-arn> \
+  --deployment-config-name CodeDeployDefault.ECSCanary10Percent5Minutes \
+  --ecs-services clusterName=prod,serviceName=shop-api \
+  --deployment-style deploymentType=BLUE_GREEN,deploymentOption=WITH_TRAFFIC_CONTROL \
+  --load-balancer-info "targetGroupPairInfoList=[{targetGroups=[{name=tg-blue},{name=tg-green}],prodTrafficRoute={listenerArns=[<listener-443-arn>]},testTrafficRoute={listenerArns=[<listener-8443-arn>]}}]" \
+  --blue-green-deployment-configuration "terminateBlueInstancesOnDeploymentSuccess={action=TERMINATE,terminationWaitTimeInMinutes=30},deploymentReadyOption={actionOnTimeout=CONTINUE_DEPLOYMENT}" \
+  --auto-rollback-configuration "enabled=true,events=DEPLOYMENT_FAILURE,DEPLOYMENT_STOP_ON_ALARM" \
+  --alarm-configuration "enabled=true,alarms=[{name=shop-api-5xx},{name=shop-api-latency}]"
+
+# Alarm CodeDeploy watches during the canary
+aws cloudwatch put-metric-alarm --alarm-name shop-api-5xx \
+  --namespace AWS/ApplicationELB --metric-name HTTPCode_Target_5XX_Count \
+  --dimensions Name=LoadBalancer,Value=app/prod-alb/abc123 \
+  --statistic Sum --period 60 --evaluation-periods 1 --threshold 10 \
+  --comparison-operator GreaterThanThreshold --treat-missing-data notBreaching
+</script>
+<script type="text/plain" id="p-stages">
+# CodePipeline stages (what you set up in the console or in CloudFormation)
+Source         GitHub (CodeStar connection) · repo temptation4/shop-api · branch main
+Build          CodeBuild project "shop-api-build" · buildspec.yml · privileged mode ON (docker)
+DeployStaging  Amazon ECS (rolling) · cluster staging · service shop-api · imagedefinitions.json
+Test           CodeBuild project "shop-api-it" · runs API / integration tests against staging
+Approval       Manual approval · SNS topic release-approvals (email / Slack via AWS Chatbot)
+DeployProd     Amazon ECS (Blue/Green) = CodeDeployToECS
+               taskdef.json + appspec.yaml + imageDetail.json (<IMAGE1_NAME> → ImageURI)
+</script>
+<script type="text/plain" id="c-replica">
+# Create a read replica of the primary
+aws rds create-db-instance-read-replica \
+  --db-instance-identifier javatechiedb-replica-1 \
+  --source-db-instance-identifier javatechiedb \
+  --db-instance-class db.t3.micro
+
+# application.yml: two endpoints
+app:
+  datasource:
+    primary:
+      jdbc-url: jdbc:mysql://javatechiedb.c1abc.ap-south-1.rds.amazonaws.com:3306/mydb
+      username: admin
+    replica:
+      jdbc-url: jdbc:mysql://javatechiedb-replica-1.c1abc.ap-south-1.rds.amazonaws.com:3306/mydb
+      username: admin
+
+// Route @Transactional(readOnly = true) to the replica, everything else to the primary
+public class ReadWriteRoutingDataSource extends AbstractRoutingDataSource {
+  @Override
+  protected Object determineCurrentLookupKey() {
+    return TransactionSynchronizationManager.isCurrentTransactionReadOnly() ? "replica" : "primary";
+  }
+}
+
+@Configuration
+public class DataSourceConfig {
+  @Bean @ConfigurationProperties("app.datasource.primary")
+  public DataSource primaryDataSource() { return DataSourceBuilder.create().build(); }
+
+  @Bean @ConfigurationProperties("app.datasource.replica")
+  public DataSource replicaDataSource() { return DataSourceBuilder.create().build(); }
+
+  @Bean @Primary
+  public DataSource dataSource(@Qualifier("primaryDataSource") DataSource primary,
+                               @Qualifier("replicaDataSource") DataSource replica) {
+    ReadWriteRoutingDataSource routing = new ReadWriteRoutingDataSource();
+    routing.setTargetDataSources(Map.of("primary", primary, "replica", replica));
+    routing.setDefaultTargetDataSource(primary);
+    routing.afterPropertiesSet();
+    // Lazy proxy: pick the connection only after the transaction's readOnly flag is known
+    return new LazyConnectionDataSourceProxy(routing);
+  }
+}
+
+@Service
+public class ProductService {
+  @Transactional(readOnly = true)          // → read replica
+  public List<Product> findAll() { return repo.findAll(); }
+
+  @Transactional                           // → primary
+  public Product save(Product p) { return repo.save(p); }
+}
+// Replicas lag slightly (async): read-your-own-write flows should use the primary.
+</script>
+<script type="text/plain" id="c-pol-iam">
+// 1. Identity-based (attached to a user, group or role)
+{
+  "Version": "2012-10-17",
+  "Statement": [{ "Effect": "Allow", "Action": "s3:GetObject",
+                  "Resource": "arn:aws:s3:::shop-invoices/*" }]
+}
+
+// 2. Resource-based (attached to the resource: S3 bucket policy).
+//    Has a Principal: WHO may access this bucket.
+{
+  "Version": "2012-10-17",
+  "Statement": [{ "Effect": "Allow",
+                  "Principal": { "AWS": "arn:aws:iam::123456789012:role/shop-api-task" },
+                  "Action": "s3:PutObject",
+                  "Resource": "arn:aws:s3:::shop-invoices/*" }]
+}
+
+// 3. Trust policy (a role's resource policy): WHO may assume the role
+{
+  "Version": "2012-10-17",
+  "Statement": [{ "Effect": "Allow",
+                  "Principal": { "Service": "ecs-tasks.amazonaws.com" },
+                  "Action": "sts:AssumeRole" }]
+}
+
+// 4. Permissions boundary: the MAXIMUM a role can ever get, even if
+//    someone attaches AdministratorAccess to it later
+aws iam put-role-permissions-boundary --role-name dev-role \
+  --permissions-boundary arn:aws:iam::123456789012:policy/dev-boundary
+
+// Evaluation rule: an explicit Deny anywhere wins; otherwise you need an
+// Allow, and it must also be allowed by every boundary / SCP that applies.
+</script>
+<script type="text/plain" id="c-pol-dep">
+# CodeDeploy (ECS) deployment configurations
+CodeDeployDefault.ECSAllAtOnce                  # 100% at once
+CodeDeployDefault.ECSCanary10Percent5Minutes    # 10%, wait 5 min, then 90%
+CodeDeployDefault.ECSCanary10Percent15Minutes
+CodeDeployDefault.ECSLinear10PercentEvery1Minutes   # +10% every minute
+CodeDeployDefault.ECSLinear10PercentEvery3Minutes
+
+# ECS rolling update (without CodeDeploy): how many tasks may be down / extra
+aws ecs update-service --cluster prod --service shop-api \
+  --deployment-configuration "minimumHealthyPercent=100,maximumPercent=200,deploymentCircuitBreaker={enable=true,rollback=true}"
+
+# Elastic Beanstalk (.ebextensions/deploy.config)
+option_settings:
+  aws:elasticbeanstalk:command:
+    DeploymentPolicy: Immutable      # AllAtOnce | Rolling | RollingWithAdditionalBatch | Immutable | TrafficSplitting
+    BatchSizeType: Percentage
+    BatchSize: 25
+</script>
+<script type="text/plain" id="c-pol-scale">
+# Target tracking on an ECS service: keep average CPU near 60%
+aws application-autoscaling register-scalable-target \
+  --service-namespace ecs --resource-id service/prod/shop-api \
+  --scalable-dimension ecs:service:DesiredCount --min-capacity 2 --max-capacity 10
+
+aws application-autoscaling put-scaling-policy --policy-name cpu60 \
+  --service-namespace ecs --resource-id service/prod/shop-api \
+  --scalable-dimension ecs:service:DesiredCount --policy-type TargetTrackingScaling \
+  --target-tracking-scaling-policy-configuration '{
+     "TargetValue": 60,
+     "PredefinedMetricSpecification": {"PredefinedMetricType": "ECSServiceAverageCPUUtilization"},
+     "ScaleInCooldown": 120, "ScaleOutCooldown": 60 }'
+
+# Scheduled: scale up before the 9 PM sale every day (UTC cron)
+aws application-autoscaling put-scheduled-action --scheduled-action-name sale-evening \
+  --service-namespace ecs --resource-id service/prod/shop-api \
+  --scalable-dimension ecs:service:DesiredCount \
+  --schedule "cron(0 15 * * ? *)" --scalable-target-action MinCapacity=6,MaxCapacity=20
+</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let SPEED=1;
+$('#spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SPEED=+b.dataset.s;$('#spd').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const NS='http://www.w3.org/2000/svg';
+const C={aws:'#ff9900',teal:'#06d6a0',green:'#0a9f77',pink:'#ff4d6d',amber:'#ffb703',violet:'#8338ec',orange:'#fb5607',sky:'#00b4d8',blue:'#3a86ff',grey:'#5b6178',navy:'#232f3e'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function txt(p,x,y,s,cls,at={}){const t=mk('text',{x,y,class:cls,...at},p);if(at.fill)t.style.fill=at.fill;t.textContent=s;return t}
+const sleep=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,100):ms/SPEED));
+function logTo(el,t,col){el.innerHTML=`<i style="background:${col}"></i><span>${esc(t)}</span>`}
+function ctrlPt(a,b,bend){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;return{x:mx-dy/L*bend,y:my+dx/L*bend}}
+function node(svg,id,n){const g=mk('g',{class:'node','data-id':id},svg);mk('rect',{x:n.x-(n.w||140)/2,y:n.y-(n.h||54)/2,width:n.w||140,height:n.h||54,rx:12,fill:n.color},g);
+ txt(g,n.x,n.y+(n.sub?-3:5),n.label,'nl',{fill:n.ink||'#fff'});if(n.sub)txt(g,n.x,n.y+14,n.sub,'ns',{fill:n.ink||'#fff'});return g}
+function link(svg,a,b,bend=0){const p=ctrlPt(a,b,bend);mk('path',{d:`M${a.x},${a.y} Q${p.x},${p.y} ${b.x},${b.y}`,class:'link'},svg)}
+function move(svg,a,b,color,label,dur=700,bend=0){dur/=SPEED;return new Promise(res=>{if(reduce){res();return}
+ const g=mk('g',{},svg);const c=mk('circle',{r:9,fill:color,stroke:'#fff','stroke-width':3},g);const tx=txt(g,0,0,label||'','pl',{'text-anchor':'middle'});
+ const p=ctrlPt(a,b,bend),t0=performance.now();function f(n){const t=Math.max(0,Math.min(1,(n-t0)/dur)),u=-2*t+2,e=t<.5?2*t*t:1-u*u/2;
+  const x=(1-e)*(1-e)*a.x+2*(1-e)*e*p.x+e*e*b.x,y=(1-e)*(1-e)*a.y+2*(1-e)*e*p.y+e*e*b.y;c.setAttribute('cx',x);c.setAttribute('cy',y);tx.setAttribute('x',x);tx.setAttribute('y',y-15);
+  if(t<1)requestAnimationFrame(f);else{g.remove();res()}}requestAnimationFrame(f)})}
+function flash(svg,id,cls){const g=svg.querySelector(`[data-id="${id}"]`);if(!g)return;g.classList.add(cls);setTimeout(()=>g.classList.remove(cls),900/SPEED)}
+const codeOf=id=>{const el=document.getElementById(id);return el?el.textContent.replace(/^\n/,'').replace(/\s+$/,''):''};
+function codeBlock(id,title){return `<div style="margin-top:10px">${title?`<b style="font-size:14px">${esc(title)}</b>`:''}<pre class="code"><button class="copy" data-copy="${id}">Copy</button>${esc(codeOf(id))}</pre></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{navigator.clipboard.writeText(codeOf(b.dataset.copy)).then(()=>{b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',1500)},()=>{b.textContent='Select & copy'})}catch(_){b.textContent='Select & copy'}});
+
+/* HERO */
+const hs=$('#hero'),hl=$('#hlog');
+const HP={users:{x:60,y:200},lb:{x:190,y:200},s3:{x:820,y:110},cw:{x:820,y:290}};
+const AZ=[{x:270,name:'Availability Zone A',up:true,inst:1},{x:520,name:'Availability Zone B',up:true,inst:1}];
+let hBusy=false,s3n=0,rdsPrim=0,cpu=35;
+function instPos(z,k){return{x:AZ[z].x+40+(k%3)*65,y:110+Math.floor(k/3)*70}}
+function hDraw(){hs.innerHTML='';
+ const ug=mk('g',{},hs);for(let i=0;i<6;i++){const x=40+(i%3)*20,y=170+Math.floor(i/3)*32,c=['#ffd166','#06d6a0','#ff8fab'][i%3];mk('circle',{cx:x,cy:y,r:7,fill:c},ug);mk('path',{d:`M${x-9},${y+19} Q${x},${y+5} ${x+9},${y+19}Z`,fill:c},ug)}
+ txt(hs,60,250,'Users','wt');
+ node(hs,'lb',{...HP.lb,label:'Load',sub:'balancer',color:C.violet,w:100,h:60});
+ mk('rect',{x:252,y:28,width:516,height:345,rx:18,fill:'#ffffff08',stroke:'#ff990088','stroke-dasharray':'7 6'},hs);txt(hs,510,50,'VPC · Auto Scaling group across two zones','wt',{fill:'#ffcf80'});
+ AZ.forEach((z,i)=>{mk('rect',{x:z.x,y:62,width:230,height:300,rx:14,fill:z.up?'#ffffff10':'#ff4d6d33',stroke:z.up?'#ffffff40':C.pink},hs);txt(hs,z.x+115,84,z.up?z.name:z.name+' ✕ DOWN','st',{style:'font-size:12px',fill:z.up?'#fff':'#ffb3c1'});
+  if(z.up)for(let k=0;k<z.inst;k++){const p=instPos(i,k);const g=mk('g',{class:'pop'},hs);mk('rect',{x:p.x-28,y:p.y-24,width:56,height:48,rx:8,fill:C.aws},g);txt(g,p.x,p.y-3,'EC2','st',{fill:'#1a1a1a',style:'font-size:12px;font-weight:800'});
+   mk('rect',{x:p.x-20,y:p.y+8,width:40,height:6,rx:3,fill:'#00000033'},g);mk('rect',{x:p.x-20,y:p.y+8,width:40*cpu/100,height:6,rx:3,fill:cpu>75?C.pink:'#1a1a1a'},g)}
+  const prim=rdsPrim===i;const g=node(hs,'rds'+i,{x:z.x+115,y:315,label:z.up?(prim?'RDS primary':'RDS standby'):'RDS ✕',sub:z.up?(prim?'read / write':'sync copy'):'',color:!z.up?C.grey:prim?C.blue:'#3a86ff66',w:150,h:48})});
+ mk('path',{d:'M425,315 L605,315',stroke:'#ffffff66','stroke-width':2,'stroke-dasharray':'4 4'},hs);
+ node(hs,'s3',{...HP.s3,label:'S3 bucket',sub:s3n+' objects',color:'#0a9f77',w:120,h:58});node(hs,'cw',{...HP.cw,label:'CloudWatch',sub:'CPU '+cpu+'%',color:cpu>75?C.pink:C.grey,w:120,h:58});
+ $('#hsI').textContent=AZ.reduce((s,z)=>s+(z.up?z.inst:0),0);$('#hsA').textContent=AZ.filter(z=>z.up).length+'/2';$('#hsD').textContent=rdsPrim?'AZ-b':'AZ-a';$('#hsS').textContent=s3n}
+function liveInst(){const out=[];AZ.forEach((z,i)=>{if(z.up)for(let k=0;k<z.inst;k++)out.push(instPos(i,k))});return out}
+async function traffic(n,col){const L=liveInst();for(let i=0;i<n;i++){const t=L[i%L.length];move(hs,{x:70,y:200},HP.lb,col,'',350).then(()=>move(hs,HP.lb,t,col,'',450));await sleep(110)}await sleep(900)}
+$('#hSpike').onclick=async()=>{if(hBusy)return;hBusy=true;logTo(hl,'A big sale starts: traffic jumps.',C.aws);cpu=92;hDraw();await traffic(14,C.aws);
+ logTo(hl,'CloudWatch alarm: average CPU 92% is above the 70% target. The Auto Scaling group launches more EC2 instances in both zones.',C.pink);flash(hs,'cw','miss');await sleep(900);
+ for(let r=0;r<2;r++){AZ.forEach(z=>{if(z.up&&z.inst<3)z.inst++});cpu=r?48:70;hDraw();await sleep(700)}
+ logTo(hl,'More servers share the load, CPU falls to 48% and the site stays fast. When traffic drops, Auto Scaling removes them again.',C.green);await traffic(10,C.teal);hBusy=false};
+$('#hAz').onclick=async()=>{if(hBusy)return;hBusy=true;const dead=AZ[0].up?0:1;AZ[dead].up=false;if(rdsPrim===dead)rdsPrim=1-dead;
+ logTo(hl,`Availability Zone ${dead?'B':'A'} loses power. Its servers and database copy go offline.`,C.pink);hDraw();await sleep(1300);
+ logTo(hl,'RDS Multi-AZ promotes the standby to primary automatically (usually 1–2 minutes). The endpoint name stays the same.',C.blue);flash(hs,'rds'+(1-dead),'hit');await sleep(1400);
+ AZ[1-dead].inst=Math.min(3,AZ[1-dead].inst+1);hDraw();logTo(hl,'The load balancer stops sending traffic to the dead zone, and Auto Scaling adds a replacement server in the healthy zone.',C.green);await traffic(8,C.teal);hBusy=false};
+$('#hUp').onclick=async()=>{if(hBusy)return;hBusy=true;const L=liveInst();const t=L[0];logTo(hl,'A user uploads a photo; the app stores it in S3 with PutObject.',C.green);
+ await move(hs,{x:70,y:200},HP.lb,C.green,'photo.jpg',450);await move(hs,HP.lb,t,C.green,'',450);await move(hs,t,HP.s3,C.green,'PutObject',800);s3n++;hDraw();flash(hs,'s3','hit');
+ logTo(hl,'Stored in S3: designed for 99.999999999% (11 nines) durability, copied across zones.',C.green);hBusy=false};
+$('#hReset').onclick=()=>{AZ[0].up=AZ[1].up=true;AZ[0].inst=AZ[1].inst=1;rdsPrim=0;cpu=35;s3n=0;hDraw();logTo(hl,'Reset.',C.aws)};
+hDraw();(async function idle(){while(true){await new Promise(r=>setTimeout(r,2600));const vis=hs.getBoundingClientRect();if(!hBusy&&vis.bottom>0&&vis.top<innerHeight&&!document.hidden)await traffic(3,'#ffffffaa')}})();
+
+/* STORY */
+const as=$('#as'),asCap=$('#asCap');let asRun=0,A={};
+const SMILE='M-8,217 Q0,226 8,217',FROWN='M-8,225 Q0,216 8,225',FLAT='M-7,221 L7,221';
+function asBub(lines){if(A.bub){A.bub.remove();A.bub=null}if(!lines)return;const g=mk('g',{class:'sb'},as);const cx=180,cy=120,w=270,h=lines.length>1?76:54;
+ mk('path',{d:`M${cx-10},${cy+h/2-10} L232,190 L${cx+20},${cy+h/2-6}Z`,fill:'#fff3b0'},g);mk('ellipse',{cx,cy,rx:w/2,ry:h/2,fill:'#fff3b0'},g);lines.forEach((l,i)=>txt(g,cx,cy-(lines.length-1)*10+i*20+5,l,'sbt'));A.bub=g;requestAnimationFrame(()=>g.classList.add('on'))}
+function asScene(cloud){as.innerHTML='';A={};mk('rect',{x:0,y:0,width:1000,height:480,fill:'#fdf3e3'},as);mk('rect',{x:0,y:400,width:1000,height:80,fill:'#e8d4b5'},as);
+ mk('rect',{x:30,y:30,width:120,height:80,rx:6,fill:'#bfe6ff',stroke:'#c9a77c','stroke-width':6},as);A.sun=mk('circle',{cx:110,cy:60,r:16,fill:'#ffd166'},as);
+ mk('rect',{x:175,y:36,width:120,height:44,rx:8,fill:'#232f3e'},as);A.clock=txt(as,235,65,'Launch day','wt',{style:'font-size:14px'});
+ mk('rect',{x:30,y:330,width:300,height:12,rx:3,fill:'#a86f3c'},as);mk('rect',{x:42,y:342,width:12,height:58,fill:'#7a4f2a'},as);mk('rect',{x:306,y:342,width:12,height:58,fill:'#7a4f2a'},as);
+ mk('rect',{x:70,y:262,width:120,height:72,rx:6,fill:'#2d3142'},as);A.scr=mk('rect',{x:77,y:269,width:106,height:58,rx:3,fill:'#b9f6d3'},as);A.scrT=txt(as,130,303,'app is live','bxT',{fill:'#1d2b3a'});
+ const g=mk('g',{transform:'translate(262,0)'},as);mk('rect',{x:-26,y:252,width:52,height:66,rx:12,fill:'#5b6178'},g);mk('rect',{x:-22,y:232,width:44,height:66,rx:16,fill:'#3a86ff'},g);
+ mk('path',{d:'M-6,248 Q-28,284 -62,292',stroke:'#3a86ff','stroke-width':12,fill:'none','stroke-linecap':'round'},g);mk('path',{d:'M-27,236 Q-34,196 -18,184 Q0,170 18,184 Q34,196 27,236 Q22,222 21,206 Q0,196 -21,206 Q-22,222 -27,236Z',fill:'#3b2412'},g);
+ mk('circle',{cx:0,cy:208,r:23,fill:'#f2c094'},g);mk('path',{d:'M-23,206 Q-20,182 0,183 Q20,182 23,206 Q8,190 -23,206Z',fill:'#3b2412'},g);mk('circle',{cx:-8,cy:208,r:3,fill:'#222'},g);mk('circle',{cx:8,cy:208,r:3,fill:'#222'},g);
+ A.mouth=mk('path',{d:SMILE,stroke:'#7a3b2e','stroke-width':3,fill:'none','stroke-linecap':'round'},g);txt(g,0,166,'Startup founder','wt',{fill:'#1d2b3a',style:'font-size:12px'});
+ A.area=mk('g',{},as);mk('rect',{x:370,y:110,width:600,height:280,rx:18,fill:cloud?'#e6f3ff':'#efe6d6',stroke:cloud?'#3a86ff':'#c9a77c','stroke-dasharray':'6 6'},A.area);
+ txt(A.area,670,134,cloud?'AWS cloud (rented, pay per hour)':'Server room in the office (bought)','wt',{fill:'#1d2b3a'});A.srv=mk('g',{},as);
+ mk('rect',{x:370,y:24,width:290,height:70,rx:14,fill:'#ffffffcc'},as);A.users=mk('g',{},as);A.uT=txt(as,515,88,'Users: 200','bxT',{fill:'#1d2b3a'});
+ mk('rect',{x:680,y:24,width:290,height:70,rx:14,fill:'#ffffffcc'},as);txt(as,825,46,'Money spent this year','bxT',{fill:'#1d2b3a'});mk('rect',{x:700,y:58,width:250,height:16,rx:8,fill:'#e2d6c3'},as);A.bill=mk('rect',{x:700,y:58,width:0,height:16,rx:8,fill:C.orange},as);A.billT=txt(as,825,88,'','bxS',{fill:'#1d2b3a'});
+ A.status=mk('g',{},as);asStatus(1);asUsers(4)}
+function asUsers(n,label){A.users.innerHTML='';for(let i=0;i<n;i++){const x=388+i*(250/Math.max(n,1)),c=['#ffb703','#06d6a0','#ff8fab','#3a86ff'][i%4];mk('circle',{cx:x,cy:42,r:6,fill:c},A.users);mk('path',{d:`M${x-8},62 Q${x},48 ${x+8},62Z`,fill:c},A.users)}if(label)A.uT.textContent=label}
+function asBill(f,t){A.bill.setAttribute('width',250*Math.min(1,f));A.billT.textContent=t||''}
+function asStatus(up,t){A.status.innerHTML='';mk('rect',{x:30,y:420,width:300,height:44,rx:12,fill:up?C.green:C.pink},A.status);txt(A.status,180,448,t||(up?'App: UP ✓':'App: DOWN ✕'),'wt',{style:'font-size:15px'})}
+function rack(x,y,state){const g=mk('g',{class:'pop'},A.srv);mk('rect',{x,y,width:120,height:200,rx:10,fill:'#2d3142'},g);for(let i=0;i<5;i++){mk('rect',{x:x+10,y:y+12+i*37,width:100,height:28,rx:4,fill:state==='dead'?'#7a2030':state==='hot'?'#7a3a10':'#3d4a6b'},g);
+ mk('circle',{cx:x+96,cy:y+26+i*37,r:4,fill:state==='dead'?C.pink:state==='hot'?C.aws:C.teal},g)}txt(g,x+60,y+222,state==='dead'?'disk failed ✕':state==='hot'?'CPU 100%':'1 server','bxT',{fill:'#1d2b3a'});return g}
+function cinst(i,lab,col){const x=400+(i%5)*112,y=160+Math.floor(i/5)*110;const g=mk('g',{class:'pop'},A.srv);mk('rect',{x,y,width:96,height:76,rx:12,fill:col||C.aws},g);txt(g,x+48,y+34,'EC2','bxT',{fill:'#1a1a1a',style:'font-size:16px'});txt(g,x+48,y+56,lab||'t3.micro','bxS',{fill:'#1a1a1a'});return g}
+const acap=(t,c)=>logTo(asCap,t,c);
+async function asPart(my,cloud){const ok=()=>my===asRun;asScene(cloud);asBub(null);
+ if(!cloud){acap('Without AWS: to go live, the startup must buy a physical server and wait for it to arrive.',C.orange);asStatus(0,'Waiting for hardware…');A.scrT.textContent='not live yet';A.scr.setAttribute('fill','#ffe8a3');
+  for(let w=1;w<=3;w++){A.clock.textContent='Week '+w;asBill(w*.15,'big up-front payment');await sleep(700);if(!ok())return}
+  rack(610,150,'ok');asStatus(1);A.scr.setAttribute('fill','#b9f6d3');A.scrT.textContent='app is live';asBill(.45,'server bought + setup');acap('Three weeks and a big up-front payment later, the app is live on one server.',C.orange);await sleep(1800);if(!ok())return;
+  A.clock.textContent='2 AM';A.sun.setAttribute('fill','#c9d6ff');asUsers(1,'Users: 3');acap('At night almost nobody uses it, but the server is bought, powered and paid for anyway.',C.orange);asBill(.55,'electricity, cooling…');await sleep(1800);if(!ok())return;
+  A.clock.textContent='Sale day';A.sun.setAttribute('fill','#ffd166');asUsers(20,'Users: 20,000');A.srv.innerHTML='';rack(610,150,'hot');asStatus(0,'App: DOWN (overloaded)');A.mouth.setAttribute('d',FROWN);asBub(['One server can’t cope!','A new one takes weeks…']);
+  acap('Sale day: 100× the users. One server melts and the site goes down. Buying another one takes weeks.',C.pink);await sleep(2600);if(!ok())return;
+  A.clock.textContent='Month 9';A.srv.innerHTML='';rack(610,150,'dead');asUsers(4,'Users: 200');asStatus(0,'Data lost ✕');asBub(['The disk died…','and we had no backup!']);asBill(.9,'repairs + data recovery');
+  acap('Month 9: the disk fails. There was no backup, so orders and customers are gone.',C.pink);await sleep(2600);if(!ok())return;
+  asBub(null);acap('Without AWS: pay up front, wait weeks, scale by buying hardware, and backups are your problem.',C.pink);return}
+ acap('With AWS: launch an EC2 instance from the console. It is running in about a minute.',C.aws);A.clock.textContent='Minute 1';await sleep(800);if(!ok())return;
+ cinst(0);asBill(.03,'pay per hour, no up-front cost');asStatus(1);acap('One small EC2 instance, paid by the hour. No hardware, no waiting.',C.green);await sleep(1800);if(!ok())return;
+ A.clock.textContent='2 AM';A.sun.setAttribute('fill','#c9d6ff');asUsers(1,'Users: 3');acap('At night traffic is tiny, so one small instance is enough and the bill stays small.',C.green);asBill(.08,'only what you use');await sleep(1800);if(!ok())return;
+ A.clock.textContent='Sale day';A.sun.setAttribute('fill','#ffd166');asUsers(20,'Users: 20,000');acap('Sale day: CloudWatch sees high CPU and Auto Scaling launches more instances behind a load balancer.',C.aws);
+ for(let i=1;i<6;i++){cinst(i);await sleep(380);if(!ok())return}asBill(.18,'more servers only for the sale');A.mouth.setAttribute('d',SMILE);asBub(['Six servers for the sale,','back to one tonight.']);await sleep(2200);if(!ok())return;
+ A.clock.textContent='Month 9';asBub(null);A.srv.innerHTML='';cinst(0);const g=mk('g',{class:'pop'},A.srv);mk('rect',{x:540,y:270,width:180,height:76,rx:12,fill:C.blue},g);txt(g,630,302,'RDS primary ✕','bxT');txt(g,630,324,'hardware failed','bxS');
+ mk('rect',{x:740,y:270,width:180,height:76,rx:12,fill:C.blue},g);const st=txt(g,830,302,'RDS standby','bxT');const ss=txt(g,830,324,'other zone','bxS');asUsers(4,'Users: 200');
+ acap('Month 9: the database hardware fails…',C.pink);await sleep(1200);if(!ok())return;st.textContent='RDS primary ✓';ss.textContent='promoted automatically';g.firstChild.setAttribute('fill','#9aa3b5');
+ const s3=mk('g',{class:'pop'},A.srv);mk('rect',{x:400,y:270,width:120,height:76,rx:12,fill:C.green},s3);txt(s3,460,302,'S3 + backups','bxT');txt(s3,460,324,'11 nines','bxS');
+ asStatus(1,'App: UP ✓ no data lost');acap('…RDS Multi-AZ fails over to the standby in another zone, and daily automated backups sit in S3. No data lost.',C.green);await sleep(2400);if(!ok())return;
+ asBub(['Rent, scale, sleep.']);acap('With AWS: rent instead of buy, scale in minutes, pay for what you use, and let AWS handle hardware and backups.',C.green)}
+async function asStory(mode){const my=++asRun;document.querySelectorAll('#asBtns button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===mode));
+ if(mode==='all'){await asPart(my,false);if(my!==asRun)return;await sleep(1500);if(my!==asRun)return;await asPart(my,true);return}await asPart(my,mode==='with')}
+$('#asBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)asStory(b.dataset.m)});asScene(false);
+const ioAs=new IntersectionObserver(es=>{if(es[0].isIntersecting){ioAs.disconnect();if(!reduce)asStory('all')}},{threshold:.5});ioAs.observe(as);
+
+/* SERVICE EXPLORER */
+const SV=[
+{id:'ec2',n:'EC2',cat:'Compute',col:'#ff9900',ink:'#1a1a1a',one:'Virtual servers',what:'Elastic Compute Cloud gives you virtual machines in the cloud. You pick the OS, size (CPU/RAM) and disk, then install Java, a database or anything else, exactly like your own server, but rented by the second and created in minutes.',
+ when:['You need full control of the server (OS, packages, ports)','Long-running apps such as a Spring Boot JAR','Lift-and-shift of an existing on-premise app'],
+ concepts:[['AMI','The OS image the instance boots from'],['Instance type','Size, e.g. t2.micro (free tier), t3.medium'],['Key pair','.pem file used to SSH in; download once and keep it safe'],['Security group','Firewall: which ports (22, 8080…) are open and to whom'],['EBS','The instance’s disk; 8 GB is free tier'],['Auto Scaling','Adds or removes instances based on load']],
+ steps:['Launch instance','Choose an instance type','Configure details','Add storage (8 GB free)','Add tags','Configure the security group','Review and launch, create/download a key pair'],
+ code:[['c-ec2','Deploy a Spring Boot JAR on EC2 (from the guide)']],
+ tips:['Open only the ports you need; restrict SSH (22) to your IP','Use an IAM role on the instance instead of access keys','Put instances behind a load balancer in an Auto Scaling group across two zones','Stop or terminate instances you are not using: they bill while running']},
+{id:'s3',n:'S3',cat:'Storage',col:'#0a9f77',one:'Object storage',what:'Simple Storage Service stores files (objects) inside buckets. It scales without limit, is designed for 99.999999999% durability and 99.99% availability, and is used for uploads, JARs, backups, logs and static websites.',
+ when:['File uploads and downloads from your app','Storing build artifacts such as JAR/WAR files','Static website hosting (React build) with CloudFront','Backups and data lakes'],
+ concepts:[['Bucket','Container for objects; globally unique name, lives in one region'],['Object / key','A file and its path, e.g. invoices/2026/a.pdf'],['Block public access','On by default; keep it on unless you really need public files'],['Presigned URL','Time-limited link to one private object'],['Storage classes','Standard, Infrequent Access, Glacier: cheaper for colder data'],['Versioning','Keeps old versions of an object']],
+ steps:['Open S3 in the console','Create bucket: name + region','(Guide) allow public access and acknowledge','Create bucket','Open it → Upload → choose the JAR','Copy the object URL'],
+ code:[['c-s3cfg','Config (AWS SDK v2)'],['c-s3svc','Upload / download service + curl test']],
+ tips:['Keep buckets private; share files with presigned URLs','Turn on default encryption and versioning for important data','Add lifecycle rules to move old data to cheaper classes','Name keys with prefixes (folder-like) to stay organised']},
+{id:'eb',n:'Elastic Beanstalk',cat:'Compute',col:'#8338ec',one:'Upload code, AWS runs it',what:'Beanstalk takes your WAR/JAR and creates everything around it: an EC2 instance with Tomcat (or Java SE), the S3 bucket holding your package, a load balancer and auto scaling. You don’t create EC2 or upload to S3 yourself.',
+ when:['You want to deploy a web app quickly without managing servers by hand','Classic Spring Boot web apps and APIs','Teams new to AWS'],
+ concepts:[['Application','Your app and its versions'],['Environment','A running copy (e.g. dev, prod) with its own URL'],['Platform','Tomcat, Java SE, Docker…'],['Elastic load balancer','Spreads requests across the environment’s instances']],
+ steps:['Build the WAR with Maven (packaging: war)','Search Beanstalk → Create application','Give the name, choose platform Tomcat','Upload your code (the WAR) → Create','Copy the environment URL and test the endpoints'],
+ code:[['c-beanstalk','WAR packaging and EB CLI']],
+ tips:['Use environment properties for config, not hard-coded values','Enable rolling or immutable deployments for zero downtime','Hook it to CodePipeline so every git push deploys']},
+{id:'rds',n:'RDS',cat:'Database',col:'#3a86ff',one:'Managed SQL databases',what:'Relational Database Service runs MySQL, PostgreSQL, MariaDB, Oracle, SQL Server or Aurora for you. AWS handles provisioning, patching, backups, recovery and replication; you just connect with a JDBC URL.',
+ when:['Relational data with joins and transactions','E-commerce, inventory, ERP/CRM back ends','Any Spring Data JPA app'],
+ concepts:[['Engine','MySQL, PostgreSQL, MariaDB, Oracle, SQL Server, Aurora'],['Instance class','e.g. db.t3.micro'],['Endpoint','Host name your app connects to'],['Multi-AZ','Standby copy in another zone with automatic failover'],['Read replica','Extra copies for read traffic'],['Automated backups','Daily snapshots + point-in-time recovery']],
+ steps:['RDS → Create database → Standard create','Engine: MySQL, template: Free tier','DB instance identifier (e.g. javatechiedb), username, password','Additional configuration: public access Yes (learning only), initial DB name','Create database, then copy the endpoint','Security group: add inbound rule MySQL/Aurora 3306','Put the endpoint in spring.datasource.url'],
+ code:[['c-rds','CLI + application.yml'],['c-replica','Read replica + read/write routing in Spring Boot']],
+ tips:['Enable Multi-AZ for production (availability); add read replicas for read-heavy load','Keep RDS in a private subnet; never public in prod','Store credentials in Secrets Manager','Enable Performance Insights to find slow queries','Multi-AZ roughly doubles the instance cost']},
+{id:'ddb',n:'DynamoDB',cat:'Database',col:'#00b4d8',one:'Serverless NoSQL',what:'A fully managed NoSQL key-value and document database with single-digit millisecond latency at any scale. There are no servers to size: tables scale automatically, and you pay per request or per provisioned capacity.',
+ when:['Very high traffic with simple access patterns (by key)','Sessions, carts, user profiles, leaderboards, IoT data','Serverless apps with Lambda'],
+ concepts:[['Table','Collection of items'],['Partition key','Required primary key, e.g. userId'],['Sort key','Optional second part of the key for ranges'],['GSI','Global secondary index for other query patterns'],['Capacity','On-demand or provisioned read/write units']],
+ steps:['DynamoDB → Create table','Table name Users, partition key userId (String)','Items tab: empty table','IAM: create group + user with programmatic access, attach a policy','Copy the access key and secret key (better: use a role)'],
+ code:[['c-ddb','Spring Boot + DynamoDB (from the guide)']],
+ tips:['Design keys from your queries first','Avoid Scan in production; use Query on keys or GSIs','Pick a high-cardinality partition key to avoid hot partitions','Use on-demand capacity for spiky traffic']},
+{id:'iam',n:'IAM',cat:'Security',col:'#c9184a',one:'Who can do what',what:'Identity and Access Management controls access to AWS. Users and groups get policies (JSON documents) that allow or deny actions on resources. Roles give temporary permissions to services such as EC2 or Lambda.',
+ when:['Every AWS project, from day one','Giving an app access to DynamoDB, S3, SQS…','Giving teammates console access'],
+ concepts:[['User','A person or app with credentials'],['Group','Users that share policies (e.g. developers)'],['Policy','JSON listing allowed actions and resources'],['Role','Permissions an AWS service or user can assume temporarily'],['Access key','Key ID + secret for programmatic access']],
+ steps:['IAM → User groups → Create group (name)','Attach policies (guide: AdministratorAccess + EC2 full access)','Add a user to the group with programmatic access','Copy the access key ID and secret key','Create a custom JSON policy (DynamoDB + SNS) and attach it to the group'],
+ code:[['c-iam','Least-privilege policy']],
+ tips:['Never use the root account for daily work; enable MFA','Grant least privilege, not AdministratorAccess','Prefer roles over long-lived access keys','Never commit keys to Git']},
+{id:'sec',n:'Secrets Manager',cat:'Security',col:'#6a4c93',one:'Store & rotate secrets',what:'A central, encrypted store for database passwords, API keys, tokens and SSH keys. Apps fetch secrets at runtime with the SDK, access is controlled by IAM, every read is logged by CloudTrail, and RDS passwords can rotate automatically.',
+ when:['Removing passwords from application.properties','Many microservices sharing credentials','Automatic password rotation'],
+ concepts:[['Secret','JSON value such as {"username":"admin","password":"…"}'],['Secret name','e.g. myapp/db/credentials'],['Rotation','A Lambda changes the password on a schedule'],['Versions','AWSCURRENT, AWSPREVIOUS']],
+ steps:['Secrets Manager → Store a new secret','Type: credentials for RDS, enter username and password','Select the RDS database','Name the secret, Next','Configure automatic rotation','Review (it shows sample code per language) → Store'],
+ code:[['c-sec','Read the secret in Spring Boot (SDK v2)']],
+ tips:['Cache secrets in the app instead of fetching per request','Give each service read access only to its own secrets','Turn on rotation for database credentials']},
+{id:'sqs',n:'SQS',cat:'Messaging',col:'#fb5607',one:'Message queues',what:'Simple Queue Service is a fully managed queue that decouples producers from consumers. Producers send messages, consumers poll, process and delete them. Standard queues are fast with at-least-once delivery; FIFO queues keep order and deliver exactly once.',
+ when:['Order processing, email/notification sending','Smoothing traffic spikes (buffer work)','Decoupling microservices'],
+ concepts:[['Standard queue','Best-effort order, may deliver twice, very high throughput'],['FIFO queue','Exact order, exactly-once processing, a bit slower'],['Visibility timeout','Message hidden while being processed; reappears if not deleted'],['DLQ','Dead-letter queue for messages that keep failing'],['Long polling','waitTimeSeconds up to 20 to cut empty receives']],
+ steps:['SQS → Create queue','Choose Standard or FIFO','Give the queue name → Create queue','Copy the queue URL','Create an IAM user/role with SQS access and use it from the app'],
+ code:[['c-sqs','Send / receive / delete (SDK v2)']],
+ tips:['Make consumers idempotent (standard queues can deliver twice)','Always set a DLQ with maxReceiveCount','Visibility timeout longer than processing time','FIFO for bank transactions and ordered inventory updates']},
+{id:'sns',n:'SNS',cat:'Messaging',col:'#ff006e',one:'Publish once, notify many',what:'Simple Notification Service is a pub/sub broadcast system. You publish a message to a topic and every subscriber gets it: email, SMS, SQS queues, Lambda functions or HTTP endpoints.',
+ when:['Same event to many systems at once (fan-out)','Email/SMS/mobile notifications','Triggering several services when something happens'],
+ concepts:[['Topic','The channel you publish to'],['Publisher','Sends the message'],['Subscriber','Receives it: email, SMS, SQS, Lambda, HTTP/S'],['Fan-out','SNS → several SQS queues, each processed independently']],
+ steps:['SNS → Create topic','Subscriptions → Create subscription','Choose the topic and protocol (email, SQS…)','Confirm the email subscription','Publish a message'],
+ code:[['c-sns','Subscribe and publish (SDK v2)']],
+ tips:['Combine SNS + SQS for reliable fan-out','Use message filtering so subscribers get only what they need','Email subscriptions must be confirmed']},
+{id:'lambda',n:'Lambda',cat:'Serverless',col:'#e85d04',one:'Run code without servers',what:'Upload a function and AWS runs it when an event arrives (API call, S3 upload, SQS message, schedule). It scales automatically, you pay per request and per millisecond, and there are no servers to patch.',
+ when:['APIs with spiky or low traffic','Event processing: S3 upload → thumbnail, SQS → process','Scheduled jobs (cron)'],
+ concepts:[['Handler','Class::method AWS calls'],['Trigger','API Gateway, S3, SQS, DynamoDB stream, EventBridge…'],['Timeout','Up to 15 minutes'],['Cold start','First call loads the runtime; slower for Java'],['Environment variables','Config for the function']],
+ steps:['Lambda → Create function (name, runtime Java)','Runtime settings: handler = package.Class::method','Add environment variables','Upload the JAR (Actions → upload .zip/.jar)','Configure a test event → Test','See results and logs','Add trigger → API Gateway → create an open API → copy the URL'],
+ code:[['c-lambda','Handler + invoke']],
+ tips:['Use SnapStart or provisioned concurrency to cut Java cold starts','Keep functions small and stateless; store state in DynamoDB/S3','Set a sensible timeout and memory size','Watch logs and errors in CloudWatch']},
+{id:'apigw',n:'API Gateway',cat:'Serverless',col:'#9d4edd',one:'Front door for APIs',what:'A managed service to create, publish and secure REST, HTTP and WebSocket APIs. It routes requests to Lambda, Beanstalk or any HTTP backend and handles throttling, caching, auth and logging.',
+ when:['Exposing Lambda functions as REST APIs','One front door for several microservices','Adding auth/rate limits in front of a backend'],
+ concepts:[['REST API','Full-featured'],['HTTP API','Lighter, faster, cheaper'],['WebSocket API','Real-time two-way'],['Resource / method','e.g. /book-service + GET'],['Stage','A deployed version, e.g. prod']],
+ steps:['API Gateway → Create API → REST API → Build','Name it → Create','Actions → Create resource (book-service)','Create method GET → point to the Beanstalk URL','Deploy API to stage prod','Test the invoke URL in Postman'],
+ code:[['c-apigw','Proxy to Beanstalk']],
+ tips:['Turn on throttling per stage','Use Cognito/JWT authorizers for user APIs','Remember the 29 s integration timeout for REST APIs']},
+{id:'ecr',n:'ECR',cat:'Containers',col:'#d62828',one:'Private Docker registry',what:'Elastic Container Registry stores your Docker images privately in your AWS account, instead of public Docker Hub. ECS, EKS and CodeBuild pull from it directly with IAM permissions.',
+ when:['Private images for ECS/EKS','CI/CD pipelines that build and push images'],
+ concepts:[['Repository','One image name, many tags'],['Image URI','<acct>.dkr.ecr.<region>.amazonaws.com/<repo>:<tag>'],['Login','aws ecr get-login-password | docker login'],['Lifecycle policy','Delete old untagged images automatically']],
+ steps:['Install the AWS CLI and run aws configure (access key, secret, region)','ECR → Create repository','Log Docker in to ECR','docker tag with the ECR URI','docker push','Refresh the console: the image is there; copy the image URI'],
+ code:[['c-docker','Dockerfile + push to ECR']],
+ tips:['Turn on image scanning','Add a lifecycle policy for old images','Use immutable tags in production (e.g. git SHA)']},
+{id:'ecs',n:'ECS & Fargate',cat:'Containers',col:'#f77f00',ink:'#1a1a1a',one:'Run containers',what:'Elastic Container Service runs and scales Docker containers. With Fargate you don’t even manage EC2 instances: you give CPU and memory per task and AWS provisions everything.',
+ when:['Dockerised Spring Boot microservices','Teams that want containers without running Kubernetes'],
+ concepts:[['Task definition','Blueprint: image, CPU, memory, ports, env'],['Task','A running copy of the task definition'],['Service','Keeps N tasks running, works with a load balancer'],['Cluster','Logical group of tasks/services'],['Fargate','Serverless capacity: no EC2 to manage']],
+ steps:['Build the image, push to Docker Hub or ECR','ECS → Task definitions → Create → Fargate','Name, task memory and CPU','Add container: name, image URI, limits, port mapping 8080','Create cluster (networking only)','Run task with a security group that allows the port','Open the task, see logs, copy the public IP, test the endpoints'],
+ code:[['c-docker','Dockerfile + ECR'],['c-buildspec','buildspec.yml + appspec.yaml']],
+ tips:['Use a Service + ALB rather than a single task for production','Point the health check at /actuator/health','Send logs to CloudWatch with the awslogs driver']},
+{id:'eks',n:'EKS',cat:'Containers',col:'#326CE5',one:'Managed Kubernetes',what:'Elastic Kubernetes Service runs the Kubernetes control plane for you (highly available and patched). You deploy with normal kubectl and YAML; workers are EC2 node groups or Fargate.',
+ when:['You already use Kubernetes','Many microservices needing K8s features (HPA, ingress, operators)'],
+ concepts:[['Cluster','Managed control plane'],['Node group','EC2 instances that run pods'],['Fargate profile','Run pods without nodes'],['kubeconfig','aws eks update-kubeconfig connects kubectl']],
+ steps:['Have an AWS account, the AWS CLI, kubectl and Docker','Create the cluster (console or eksctl)','Verify it in the browser','Update kubeconfig','Apply deployment + service YAML','Copy the service URL and test'],
+ code:[['c-eks','eksctl, kubeconfig and YAML']],
+ tips:['EKS has a per-cluster hourly fee on top of nodes','Use IRSA (IAM roles for service accounts) for pod permissions','Use the AWS Load Balancer Controller for ingress']},
+{id:'cicd',n:'CodePipeline',cat:'DevOps',col:'#2a9d8f',one:'CI/CD on AWS',what:'CodePipeline automates release: source (GitHub) → build (CodeBuild, using buildspec.yml) → deploy (Elastic Beanstalk, ECS…). Every code change goes live without manual JAR uploads.',
+ when:['Automating build and deploy on every push','Building Docker images and pushing to ECR automatically'],
+ concepts:[['Source stage','GitHub / CodeCommit branch'],['Build stage','CodeBuild runs buildspec.yml'],['Deploy stage','Beanstalk, ECS, CodeDeploy…'],['Artifacts','Outputs passed between stages, e.g. imagedefinitions.json']],
+ steps:['Create a Beanstalk environment (platform Java)','CodePipeline → Create pipeline, name it','Source: GitHub (connect), repo, branch','Build provider: CodeBuild → create project (OS, runtime, image, buildspec)','Deploy: Elastic Beanstalk app/environment','Review → Create pipeline and watch Source → Build → Deploy','For Docker builds: enable privileged mode and give the CodeBuild role ECR permissions'],
+ code:[['c-buildspec','buildspec.yml + appspec.yaml']],
+ tips:['Add a manual approval stage before prod','Run tests in the build stage','Keep secrets in Secrets Manager / Parameter Store, not in buildspec']},
+{id:'cw',n:'CloudWatch',cat:'Monitoring',col:'#5b6178',one:'Logs, metrics, alarms',what:'CloudWatch collects metrics (CPU, requests, errors), logs from EC2/Lambda/ECS and lets you set alarms that notify you or trigger Auto Scaling.',
+ when:['Always: every production app','Auto Scaling triggers','Debugging Lambda and ECS'],
+ concepts:[['Metric','A number over time, e.g. CPUUtilization'],['Alarm','Fires when a metric crosses a threshold'],['Logs','Log groups and streams'],['Dashboard','Charts of key metrics']],
+ steps:['Open CloudWatch → Alarms → Create alarm','Select metric (e.g. EC2 CPUUtilization)','Set threshold and period','Choose an SNS topic to notify','Create'],
+ code:[['c-cw','Alarm + logs (CLI)']],
+ tips:['Alarm on errors and latency, not only CPU','Set log retention to avoid paying forever','Use structured (JSON) logs for easier search']}];
+const CATS=['Compute','Storage','Database','Security','Messaging','Serverless','Containers','DevOps','Monitoring'];
+let svCur='ec2';
+function svGrid(){$('#sgridW').innerHTML=CATS.map(c=>`<div class="cat">${c}</div><div class="sgrid">${SV.filter(s=>s.cat===c).map(s=>`<button class="sbtn" data-s="${s.id}" aria-pressed="${s.id===svCur}" style="background:${s.col};color:${s.ink||'#fff'}">${s.n}<small>${s.one}</small></button>`).join('')}</div>`).join('')}
+function svShow(id){svCur=id;const s=SV.find(x=>x.id===id);$('#sgridW').querySelectorAll('.sbtn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===id));
+ $('#sd').innerHTML=`<span class="tag" style="background:${s.col};color:${s.ink||'#fff'}">${s.cat}</span><h3>${s.n}</h3><p style="margin-top:0">${esc(s.what)}</p>
+ <h4>When to use it</h4><ul>${s.when.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+ <h4>Key concepts</h4><div class="kv">${s.concepts.map(([k,v])=>`<b>${esc(k)}</b><span>${esc(v)}</span>`).join('')}</div>
+ <h4>How to create it (from your guide)</h4><ol>${s.steps.map(w=>`<li>${esc(w)}</li>`).join('')}</ol>
+ <h4>Code</h4>${s.code.map(([c,t])=>codeBlock(c,t)).join('')}
+ <h4>Production tips</h4><ul>${s.tips.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`}
+svGrid();svShow('ec2');$('#sgridW').addEventListener('click',e=>{const b=e.target.closest('.sbtn');if(b){svShow(b.dataset.s);if(innerWidth<900)$('#sd').scrollIntoView({block:'start'})}});
+
+/* CONSOLE WALKTHROUGH PLAYER */
+const F=(title,crumb,f,go,toast,cap)=>({type:'form',title,crumb,f,go,toast,cap});
+const T=(title,lines,cap)=>({type:'term',title,lines,cap});
+const L=(title,crumb,rows,cap)=>({type:'list',title,crumb,rows,cap});
+const B=(url,body,cap)=>({type:'browser',url,body,cap});
+const VIDS={
+ ec2:{t:'EC2: launch a server and run your JAR',d:'Your guide’s flow: launch an EC2 instance, put the JAR in S3, connect with SSH (PuTTY on Windows), download it and run it.',code:['c-ec2'],sc:[
+  F('Launch an instance','EC2 › Instances › Launch an instance',[['Name','springboot-server'],['Application and OS (AMI)','Amazon Linux 2023','sel'],['Instance type','t2.micro · free tier','sel'],['Key pair (login)','Create new → my-key.pem (downloaded)','sel'],['Network settings','Allow SSH 22 + custom TCP 8080','chk'],['Storage','8 GiB gp3 (free tier)']],'Launch instance','Success: instance i-0a1b2c3d is launching','Steps 1–7 from your guide: choose the type, configure, add storage, tags and security, then launch with a key pair.'),
+  L('Instances','EC2 › Instances',[['Name','springboot-server'],['Instance ID','i-0a1b2c3d'],['State','Running ✓'],['Public IPv4','18.22.185.xx'],['Public DNS','ec2-18-22-185-xx.ap-south-1.compute.amazonaws.com']],'It’s running. Connect shows the public DNS name you use as the host name in PuTTY / ssh.'),
+  F('Upload the JAR to S3','S3 › my-app-bucket › Upload',[['Files','springboot-app.jar (18 MB)'],['Permissions','Grant public-read (learning only)','chk']],'Upload','Upload succeeded · object URL copied','Put the JAR in an S3 bucket and copy its object URL.'),
+  T('Terminal: connected to EC2',[['ssh -i my-key.pem ec2-user@ec2-18-22-185-xx.ap-south-1.compute.amazonaws.com','Last login: Tue Dec  9 20:41 from 49.36.x.x'],['whoami','ec2-user'],['java -version','openjdk version "17.0.13" (Amazon Corretto)'],['wget https://my-app-bucket.s3.ap-south-1.amazonaws.com/springboot-app.jar','‘springboot-app.jar’ saved [18874368/18874368]'],['java -jar springboot-app.jar','Tomcat started on port 8080 (http)\nStarted SpringbootApp in 6.2 seconds']],'Connect, check Java, download the JAR from S3 with wget and run it.'),
+  B('http://18.22.185.xx:8080/hello','Hello from Spring Boot on EC2!','Public IP + port + endpoint in the browser. Sample response.')]},
+ s3:{t:'S3: create a bucket and upload a file',d:'Create the bucket, upload an object, copy its URL, and do the same from the CLI.',code:['c-s3svc'],sc:[
+  F('Create bucket','S3 › Buckets › Create bucket',[['Bucket name','my-app-bucket-2026'],['AWS Region','Asia Pacific (Mumbai) ap-south-1','sel'],['Object ownership','ACLs disabled (recommended)','sel'],['Block all public access','Unchecked + acknowledged (as in the guide)','chk'],['Default encryption','SSE-S3','sel']],'Create bucket','Successfully created bucket "my-app-bucket-2026"','Bucket names are global, so pick a unique one. Keep public access blocked unless you really need it.'),
+  F('Upload','S3 › my-app-bucket-2026 › Upload',[['Files and folders','springboot-app.jar'],['Destination','s3://my-app-bucket-2026/']],'Upload','Upload succeeded: 1 file, 18 MB','Upload the file.'),
+  L('Object overview','S3 › my-app-bucket-2026 › springboot-app.jar',[['Key','springboot-app.jar'],['Size','18 MB'],['Storage class','Standard'],['Object URL','https://my-app-bucket-2026.s3.ap-south-1.amazonaws.com/springboot-app.jar']],'Copy the object URL.'),
+  T('Terminal: same with the CLI',[['aws s3 cp app.jar s3://my-app-bucket-2026/','upload: ./app.jar to s3://my-app-bucket-2026/app.jar'],['aws s3 ls s3://my-app-bucket-2026','2026-12-09 20:45:12   18874368 springboot-app.jar\n2026-12-09 20:46:03   18874368 app.jar']],'The AWS CLI does the same in one line.')]},
+ rds:{t:'RDS: create a MySQL database',d:'Create the database, open port 3306 in its security group, and point Spring Boot at the endpoint.',code:['c-rds'],sc:[
+  F('Create database','RDS › Databases › Create database',[['Creation method','Standard create','sel'],['Engine','MySQL','sel'],['Template','Free tier','sel'],['DB instance identifier','javatechiedb'],['Master username','admin'],['Master password','••••••••••'],['Instance class','db.t3.micro','sel'],['Public access','Yes (learning only)','sel'],['Initial database name','mydb']],'Create database','Creating database javatechiedb… (about 5–10 minutes)','Standard create → MySQL → identifier, credentials, public access (from your guide), then Create.'),
+  L('javatechiedb','RDS › Databases › javatechiedb',[['Status','Available ✓'],['Endpoint','javatechiedb.c1abc.ap-south-1.rds.amazonaws.com'],['Port','3306'],['VPC security group','default (sg-0abc)']],'Copy the endpoint into spring.datasource.url.'),
+  F('Edit inbound rules','EC2 › Security groups › sg-0abc › Edit inbound rules',[['Type','MySQL/Aurora','sel'],['Port range','3306'],['Source','My IP (49.36.x.x/32)','sel']],'Save rules','Inbound rule added','Allow MySQL traffic from your IP (or from the app’s security group in production).'),
+  T('Terminal: run the app',[['cat src/main/resources/application.yml','spring:\n  datasource:\n    url: jdbc:mysql://javatechiedb.c1abc.ap-south-1.rds.amazonaws.com:3306/mydb\n    username: admin'],['mvn spring-boot:run','HikariPool-1 - Start completed.\nStarted App in 5.1 seconds']],'The app connects to RDS. No local MySQL needed.')]},
+ ddb:{t:'DynamoDB + IAM: table, user, policy',d:'Create the Users table, an IAM group and user with programmatic access, a JSON policy, then save an item from Spring Boot.',code:['c-ddb','c-iam'],sc:[
+  F('Create table','DynamoDB › Tables › Create table',[['Table name','Users'],['Partition key','userId (String)'],['Sort key','(none)'],['Table settings','Default settings','sel']],'Create table','Table Users is being created','Name and primary key are all you need. The Items tab is empty at first.'),
+  F('Create user group','IAM › User groups › Create user group',[['Group name','javatechie'],['Permissions','AdministratorAccess (guide) · better: custom policy','chk']],'Create group','Group javatechie created','The guide uses AdministratorAccess to learn; production should use a narrow policy.'),
+  F('Create user','IAM › Users › Create user',[['User name','javatechie'],['Access type','Programmatic access','chk'],['Add to group','javatechie','sel']],'Create user','Access key ID AKIA•••• and secret shown once: save them safely','These two keys let the Java app call DynamoDB. Never commit them to Git.'),
+  F('Create policy (JSON)','IAM › Policies › Create policy',[['Service','DynamoDB + SNS'],['Actions','GetItem, PutItem, Query · sns:Publish'],['Resources','table/Users · topic user-signup'],['Policy name','dynamodb-sns-access']],'Create policy','Policy created and attached to group javatechie','Attach the policy to the group.'),
+  T('Terminal: call the app',[['curl -X POST localhost:8080/users -H "Content-Type: application/json" -d \'{"userId":"u1","name":"Neha","email":"neha@example.com"}\'','{"userId":"u1","name":"Neha","email":"neha@example.com"}'],['curl localhost:8080/users/u1','{"userId":"u1","name":"Neha","email":"neha@example.com"}']],'The item now shows up in the table’s Items tab.')]},
+ lambda:{t:'Lambda + API Gateway',d:'Create a Java function, set the handler, upload the JAR, test it, then add an API Gateway trigger to get a public URL.',code:['c-lambda','c-apigw'],sc:[
+  F('Create function','Lambda › Functions › Create function',[['Option','Author from scratch','sel'],['Function name','my-fn'],['Runtime','Java 17','sel'],['Architecture','x86_64','sel']],'Create function','Function my-fn created','Give the function a name and choose the Java runtime.'),
+  F('Runtime settings','Lambda › my-fn › Code › Runtime settings',[['Handler','com.example.MyHandler::handleRequest'],['Environment variables','SPRING_PROFILES_ACTIVE=prod'],['Code source','Upload .zip or .jar → my-fn-1.0.jar','sel']],'Save','Successfully updated the function my-fn','Copy package + class name into Handler, add environment variables, upload the JAR.'),
+  F('Configure test event','Lambda › my-fn › Test',[['Event name','emptyEvent'],['Event JSON','{ }']],'Test','Succeeded · "Hello from Lambda!" · 812 ms (cold start)','Run a test; the result and logs appear below.'),
+  F('Add trigger','Lambda › my-fn › Add trigger',[['Source','API Gateway','sel'],['API','Create a new API','sel'],['API type','HTTP API','sel'],['Security','Open','sel']],'Add','Endpoint: https://abc123.execute-api.ap-south-1.amazonaws.com/default/my-fn','API Gateway now triggers the function.'),
+  B('https://abc123.execute-api.ap-south-1.amazonaws.com/default/my-fn','"Hello from Lambda!"','Open the URL: your function answers without any server.')]},
+ msg:{t:'SQS queue + SNS topic',d:'Create a queue with a dead-letter queue, a topic, an email subscription, then publish a message.',code:['c-sqs','c-sns'],sc:[
+  F('Create queue','SQS › Queues › Create queue',[['Type','Standard (FIFO if order matters)','sel'],['Name','orders-queue'],['Visibility timeout','120 seconds'],['Dead-letter queue','Enabled → orders-dlq, max receives 5','chk']],'Create queue','Queue orders-queue created · URL copied','Standard for throughput, FIFO for order. Always add a dead-letter queue.'),
+  F('Create topic','SNS › Topics › Create topic',[['Type','Standard','sel'],['Name','user-signup']],'Create topic','Topic user-signup created','A topic is a broadcast channel.'),
+  F('Create subscription','SNS › Subscriptions › Create subscription',[['Topic ARN','arn:aws:sns:ap-south-1:…:user-signup','sel'],['Protocol','Email','sel'],['Endpoint','admin@example.com']],'Create subscription','Pending confirmation: check the inbox','Subscribers can be email, SMS, SQS, Lambda or HTTP.'),
+  F('Publish message','SNS › user-signup › Publish message',[['Subject','New signup'],['Message body','User John has signed up']],'Publish message','Published · delivered to every subscriber','One publish, every subscriber gets it.')]},
+ ecs:{t:'ECR + ECS Fargate: run your container',d:'Push the image to ECR, create a Fargate task definition and cluster, run the task and open its public IP.',code:['c-docker','c-buildspec'],sc:[
+  T('Terminal: push to ECR',[['aws configure','AWS Access Key ID: ****\nAWS Secret Access Key: ****\nDefault region name: us-east-1\nDefault output format: json'],['aws ecr create-repository --repository-name springboot-app','"repositoryUri": "123456789012.dkr.ecr.us-east-1.amazonaws.com/springboot-app"'],['aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 123456789012.dkr.ecr.us-east-1.amazonaws.com','Login Succeeded'],['docker tag springboot-app:latest 123456789012.dkr.ecr.us-east-1.amazonaws.com/springboot-app:latest',''],['docker push 123456789012.dkr.ecr.us-east-1.amazonaws.com/springboot-app:latest','latest: digest: sha256:9f8c… size: 1789']],'Configure the CLI, create the repo, log in, tag and push.'),
+  F('Create task definition','ECS › Task definitions › Create',[['Launch type','AWS Fargate','sel'],['Task definition name','springboot-task'],['Task size','0.5 vCPU · 1 GB','sel'],['Container name','springboot-container'],['Image URI','…dkr.ecr.us-east-1.amazonaws.com/springboot-app:latest'],['Port mapping','8080 / TCP']],'Create','Task definition springboot-task:1 created','The blueprint: image, CPU, memory and port.'),
+  F('Create cluster','ECS › Clusters › Create cluster',[['Cluster name','demo-cluster'],['Infrastructure','AWS Fargate (serverless)','chk']],'Create','Cluster demo-cluster created','“Networking only” / Fargate: no EC2 to manage.'),
+  F('Run task','ECS › demo-cluster › Run new task',[['Task definition','springboot-task:1','sel'],['Security group','New: allow TCP 8080','sel'],['Public IP','Turned on','chk']],'Run task','Task started','Allow the app port in the security group.'),
+  L('Task','ECS › demo-cluster › Tasks › 4f9e…',[['Last status','RUNNING ✓'],['Public IP','3.91.xx.xx'],['Logs','Started SpringbootApp in 7.4 seconds']],'Open the task to see logs and the public IP.'),
+  B('http://3.91.xx.xx:8080/','Hello from Spring Boot on ECS!','The container answers from Fargate.')]},
+ sec:{t:'Secrets Manager: store DB credentials',d:'Store the RDS username/password, name it, turn on rotation, then read it from the app.',code:['c-sec'],sc:[
+  F('Store a new secret','Secrets Manager › Store a new secret',[['Secret type','Credentials for Amazon RDS database','sel'],['User name','admin'],['Password','••••••••'],['Database','javatechiedb','sel']],'Next','','Choose the RDS credential type and the database.'),
+  F('Configure secret','Secrets Manager › Store a new secret › Step 2',[['Secret name','myapp/db/credentials'],['Description','DB credentials for the Spring Boot app']],'Next','','Name it so each service knows where to look.'),
+  F('Configure rotation','Secrets Manager › Store a new secret › Step 3',[['Automatic rotation','On','chk'],['Schedule','Every 30 days','sel'],['Rotation function','Create a new Lambda function','sel']],'Next','','Rotation changes the password without touching property files.'),
+  F('Review','Secrets Manager › Store a new secret › Review',[['Sample code','Java, Python, Node.js… shown for you']],'Store','Secret myapp/db/credentials stored','The console even shows sample code for your language.'),
+  T('Terminal: read it',[['aws secretsmanager get-secret-value --secret-id myapp/db/credentials --query SecretString --output text','{"username":"admin","password":"••••••••","host":"javatechiedb.c1abc.ap-south-1.rds.amazonaws.com","port":3306}']],'The app reads the same JSON with the SDK at startup.')]},
+ cicd:{t:'CodePipeline: GitHub → CodeBuild → Beanstalk',d:'Create a Beanstalk environment, then a pipeline with GitHub source, CodeBuild and Beanstalk deploy. Every push deploys automatically.',code:['c-buildspec'],sc:[
+  F('Create environment','Elastic Beanstalk › Create environment',[['Environment tier','Web server','sel'],['Application name','springboot-cicd'],['Domain','springboot-cicd-prod'],['Platform','Java (Corretto 17)','sel']],'Create environment','Environment is launching','First the target environment.'),
+  F('Create pipeline','CodePipeline › Create pipeline › Source',[['Pipeline name','springboot-pipeline'],['Source provider','GitHub (via connection)','sel'],['Repository','temptation4/springboot-cicd'],['Branch','main','sel']],'Next','','Connect GitHub and choose the repo and branch.'),
+  F('Build stage','CodePipeline › Create pipeline › Build',[['Build provider','AWS CodeBuild','sel'],['Project','New: Amazon Linux · standard image · Java 17'],['Buildspec','Use buildspec.yml from the repo','sel']],'Next','','CodeBuild runs the commands in buildspec.yml.'),
+  F('Deploy stage','CodePipeline › Create pipeline › Deploy',[['Deploy provider','AWS Elastic Beanstalk','sel'],['Application','springboot-cicd','sel'],['Environment','springboot-cicd-prod','sel']],'Create pipeline','Pipeline created: Source ✓ → Build ✓ → Deploy ✓','Review the stages and create.'),
+  T('Terminal: push a change',[['git commit -am "change greeting" && git push','main -> main\nPipeline started: Source ✓  Build ✓  Deploy ✓\nhttp://springboot-cicd-prod.ap-south-1.elasticbeanstalk.com is updated']],'From now on, every push goes live automatically.')]}};
+const scr=$('#scr');let V={k:'ec2',tl:[],i:0,playing:false,run:0,cur:null};
+const CURSVG='<svg class="cur" viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+function buildTL(){V.tl=[];VIDS[V.k].sc.forEach((s,si)=>{V.tl.push({si,a:'show'});if(s.type==='form'){s.f.forEach((_,fi)=>V.tl.push({si,a:'fld',fi}));V.tl.push({si,a:'go'});if(s.toast)V.tl.push({si,a:'toast'})}
+ else if(s.type==='term')s.lines.forEach((_,li)=>V.tl.push({si,a:'line',li}));else if(s.type==='list')V.tl.push({si,a:'rows'});else V.tl.push({si,a:'load'})})}
+function render(si){const s=VIDS[V.k].sc[si];$('#vcap').textContent=`${si+1}/${VIDS[V.k].sc.length} · ${s.cap||''}`;
+ let h;if(s.type==='term')h=`<div class="cbar"><i></i>Terminal <span>${esc(s.title)}</span></div><div class="cterm" id="ct"></div>`;
+ else if(s.type==='browser')h=`<div class="cbar"><i></i><span style="background:#ffffff1f;border-radius:6px;padding:3px 10px;font-family:'JetBrains Mono',monospace;opacity:1">${esc(s.url)}</span></div><div class="cbody" style="padding:28px"><div id="bb" style="font:700 22px 'JetBrains Mono',monospace;opacity:0;transition:opacity .4s">${esc(s.body)}</div></div>`;
+ else h=`<div class="cbar"><i></i>Cloud console <span>· illustration</span></div><div class="crumb">${esc(s.crumb)}</div><div class="cbody"><h4 class="ctitle">${esc(s.title)}</h4>`+
+  (s.type==='form'?s.f.map((f,i)=>`<div class="fld" id="fd${i}"><label>${esc(f[0])}</label><div class="fv ${f[2]||''}" id="fv${i}"></div></div>`).join('')+`<button class="go" id="gob" tabindex="-1">${esc(s.go)}</button>`
+  :s.rows.map((r,i)=>`<div class="fld rw" style="opacity:0;transition:opacity .4s" id="rw${i}"><label>${esc(r[0])}</label><div style="font:13px 'JetBrains Mono',monospace;overflow-wrap:anywhere">${esc(r[1])}</div></div>`).join(''))+'</div>';
+ scr.innerHTML=h+CURSVG;V.cur=scr.querySelector('.cur')}
+function at(el){const a=scr.getBoundingClientRect(),b=el.getBoundingClientRect();return{x:b.left-a.left+Math.min(b.width*.7,120),y:b.top-a.top+b.height*.6}}
+async function cursorTo(el,instant){const p=at(el);V.cur.style.left=p.x+'px';V.cur.style.top=p.y+'px';if(!instant){await sleep(600);const r=document.createElement('div');r.className='ripple';r.style.left=p.x+'px';r.style.top=p.y+'px';scr.appendChild(r);setTimeout(()=>r.remove(),600)}}
+async function act(st,instant){const s=VIDS[V.k].sc[st.si];
+ if(st.a==='show'){render(st.si);if(!instant)await sleep(500);return}
+ if(st.a==='fld'){const f=s.f[st.fi],fd=$('#fd'+st.fi),fv=$('#fv'+st.fi);scr.querySelectorAll('.fld').forEach(x=>x.classList.remove('on'));fd.classList.add('on');await cursorTo(fv,instant);
+  if(f[2]==='chk'){fv.classList.add('done');fv.append(f[1])}else if(f[2]==='sel'||instant){if(!instant)await sleep(250);fv.textContent=f[1]}else{for(const ch of f[1]){fv.textContent+=ch;await new Promise(r=>setTimeout(r,reduce?0:18/SPEED))}}if(!instant)await sleep(200);return}
+ if(st.a==='go'){scr.querySelectorAll('.fld').forEach(x=>x.classList.remove('on'));const g=$('#gob');await cursorTo(g,instant);if(!instant){g.classList.add('press');await sleep(250);g.classList.remove('press')}return}
+ if(st.a==='toast'){const t=document.createElement('div');t.className='toast';t.textContent='✓ '+s.toast;scr.appendChild(t);if(!instant)await sleep(1300);return}
+ if(st.a==='line'){const [c,o]=s.lines[st.li],ct=$('#ct');const d=document.createElement('div');d.innerHTML='<span class="ps">$ </span><span></span>';ct.appendChild(d);const sp=d.lastChild;
+  if(instant)sp.textContent=c;else for(const ch of c){sp.textContent+=ch;await new Promise(r=>setTimeout(r,reduce?0:10/SPEED))}
+  if(o){if(!instant)await sleep(350);const od=document.createElement('div');od.className='ok';od.textContent=o;ct.appendChild(od)}ct.scrollTop=1e9;if(!instant)await sleep(500);return}
+ if(st.a==='rows'){for(const r of scr.querySelectorAll('.rw')){r.style.opacity=1;if(!instant)await sleep(300)}if(!instant)await sleep(900);return}
+ if(st.a==='load'){const b=$('#bb');if(!instant){await cursorTo(scr.querySelector('.cbar span'),false);await sleep(400)}b.style.opacity=1;if(!instant)await sleep(1400)}}
+function bar(){$('#pb').style.width=(100*V.i/V.tl.length)+'%';$('#vPos').textContent=`step ${Math.min(V.i,V.tl.length)} of ${V.tl.length}`;const si=(V.tl[Math.min(V.i,V.tl.length-1)]||{}).si;
+ $('#vChap').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===si))}
+async function goTo(i){V.run++;V.playing=false;$('#vPlay').textContent='▶ Play';i=Math.max(0,Math.min(i,V.tl.length));const si=i>0?V.tl[i-1].si:0;const j=V.tl.findIndex(x=>x.si===si);
+ render(si);for(let k=j+1;k<i;k++)await act(V.tl[k],true);V.i=Math.max(i,j+1);bar()}
+async function play(){if(V.i>=V.tl.length)await goTo(0);const my=++V.run;V.playing=true;$('#vPlay').textContent='❚❚ Pause';
+ while(V.i<V.tl.length){if(my!==V.run)return;await act(V.tl[V.i],false);if(my!==V.run)return;V.i++;bar();await sleep(250)}V.playing=false;$('#vPlay').textContent='↺ Replay'}
+function loadVid(k){V.k=k;buildTL();V.i=0;const v=VIDS[k];$('#vT').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
+ $('#vChap').innerHTML=v.sc.map((s,j)=>`<button data-j="${j}">${j+1}. ${esc(s.type==='browser'?'Test in browser':s.title)}</button>`).join('');
+ $('#vTitle').textContent=v.t;$('#vDesc').textContent=v.d;$('#vCode').innerHTML=v.code.map(c=>codeBlock(c)).join('');goTo(0)}
+$('#vT').innerHTML=Object.entries(VIDS).map(([k,v])=>`<button data-k="${k}">${esc(v.t.split(':')[0])}</button>`).join('');
+$('#vT').addEventListener('click',e=>{const b=e.target.closest('button');if(b){loadVid(b.dataset.k);play()}});
+$('#vChap').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;await goTo(V.tl.findIndex(x=>x.si===j)+1);play()});
+$('#vPlay').onclick=()=>{if(V.playing){V.run++;V.playing=false;$('#vPlay').textContent='▶ Play'}else play()};
+$('#vNext').onclick=async()=>{if(V.i>=V.tl.length)return;V.run++;V.playing=false;$('#vPlay').textContent='▶ Play';await act(V.tl[V.i],false);V.i++;bar()};
+$('#vPrev').onclick=()=>goTo(V.i-1);$('#vRe').onclick=()=>{goTo(0).then(play)};
+loadVid('ec2');const ioV=new IntersectionObserver(es=>{if(es[0].isIntersecting){ioV.disconnect();if(!reduce)play()}},{threshold:.5});ioV.observe(scr);
+
+/* FLOW PLAYER (shared by flows and incidents) */
+function Player(svg,logEl,listEl){const G={};let P={},run=0;
+ function draw(def,notes){svg.innerHTML='';for(const k in G)delete G[k];P=def.nodes;
+  (def.zones||[]).forEach(([x,y,w,h,l,c])=>{mk('rect',{x,y,width:w,height:h,rx:16,fill:'#ffffff0a',stroke:c||'#ffffff40','stroke-dasharray':'6 6'},svg);txt(svg,x+w/2,y+20,l,'st',{style:'font-size:12px'})});
+  def.links.forEach(([a,b,bd])=>link(svg,P[a],P[b],bd||0));
+  for(const k in P){const n=P[k];const g=node(svg,k,{...n,w:(n.w||140)*1.1,h:60,sub:n.sub==null?' ':n.sub});if(n.hide)g.classList.add('hid');G[k]=g}
+  if(listEl)listEl.innerHTML=(notes||[]).map(n=>`<li>${esc(n)}</li>`).join('')}
+ function setNode(k,o){const g=G[k];if(!g)return;if(o.color)g.querySelector('rect').setAttribute('fill',o.color);if(o.label)g.querySelector('.nl').textContent=o.label;
+  if(o.sub!=null){const s=g.querySelector('.ns');if(s)s.textContent=o.sub}if(o.show){g.classList.remove('hid');g.classList.add('pop')}}
+ async function play(steps){const my=++run;let ni=0;for(const st of steps){if(my!==run)return false;
+  if(st.n){if(listEl)[...listEl.children].forEach((li,j)=>li.classList.toggle('on',j===ni));ni++;logTo(logEl,st.n,st.bad?C.pink:(st.c||C.green))}
+  if(st.a){await move(svg,P[st.a],P[st.b],st.bad?C.pink:(st.c||C.aws),st.l||'',st.d||750,st.bend||0);flash(svg,st.b,st.bad?'miss':'hit')}else await sleep(st.w||1100);
+  (st.set||[]).forEach(([k,o])=>setNode(k,o))}return true}
+ return{draw,play,setNode,stop(){run++}}}
+const N=(x,y,label,sub,color,o={})=>({x,y,label,sub,color,...o});
+const S=(a,b,l,n,o={})=>({a,b,l,n,...o});
+
+/* DEPLOYMENT & SERVICE FLOWS */
+const FLOWS={
+ ec2:{t:'JAR on EC2',d:'Manual deployment from the guide: S3 holds the JAR, EC2 downloads and runs it.',
+  nodes:{dev:N(90,190,'Your laptop','mvn package',C.grey,{w:130}),s3:N(320,80,'S3 bucket','springboot-app.jar',C.green,{w:150}),ec2:N(560,190,'EC2 instance','Java 17',C.aws,{ink:'#1a1a1a',w:150}),sg:N(560,320,'Security group','22 · 8080',C.pink,{w:150}),user:N(810,190,'Browser','public-IP:8080',C.amber,{ink:'#2a1f00',w:140})},
+  links:[['dev','s3'],['dev','ec2'],['s3','ec2'],['user','sg'],['sg','ec2']],
+  steps:[S('dev','s3','upload JAR','Build the JAR and upload it to an S3 bucket; copy the object URL.',{c:C.green}),S('dev','ec2','ssh / PuTTY','Connect to the EC2 instance with your .pem key (PuTTY on Windows).',{c:C.grey}),
+   S('ec2','s3','wget URL','On the instance, download the JAR with wget…',{c:C.aws}),S('s3','ec2','app.jar','',{c:C.green}),{n:'…and run java -jar app.jar. Tomcat starts on 8080.',set:[['ec2',{sub:'running on :8080'}]]},
+   S('user','sg','GET :8080','The browser calls public-IP:8080. The security group must allow 8080.',{c:C.amber}),S('sg','ec2','',''),S('ec2','user','200 OK','The app answers.',{c:C.teal,bend:-60})]},
+ eb:{t:'Elastic Beanstalk',d:'Upload a WAR; Beanstalk creates S3 storage, an EC2 instance with Tomcat and a load balancer for you.',
+  nodes:{dev:N(90,190,'Your laptop','mvn → app.war',C.grey,{w:140}),eb:N(270,190,'Elastic Beanstalk','application',C.violet,{w:160}),s3:N(470,70,'S3','stores the WAR',C.green,{w:130}),ec2:N(670,190,'EC2 + Tomcat','created for you',C.aws,{ink:'#1a1a1a',w:150,hide:1}),elb:N(470,310,'Load balancer','environment URL',C.sky,{w:150}),user:N(820,320,'Users','',C.amber,{ink:'#2a1f00',w:100})},
+  links:[['dev','eb'],['eb','s3'],['eb','ec2'],['s3','ec2'],['user','elb'],['elb','ec2']],
+  steps:[S('dev','eb','upload WAR','Upload the WAR in the Beanstalk console with platform Tomcat.',{c:C.grey}),S('eb','s3','store','Beanstalk keeps the WAR in its own S3 bucket.',{c:C.violet}),
+   S('eb','ec2','launch','It creates an EC2 instance with Tomcat. You never touch EC2 or S3 yourself.',{c:C.violet,set:[['ec2',{show:1}]]}),S('s3','ec2','load WAR','The instance loads the WAR from S3 and deploys it to Tomcat.',{c:C.green}),
+   S('user','elb','GET /books','Users hit the environment URL (the load balancer)…',{c:C.amber}),S('elb','ec2','',''),S('ec2','user','200 OK','…which forwards to the instance.',{c:C.teal,bend:60})]},
+ ecs:{t:'ECS Fargate + ECR',d:'Containers without servers: push the image to ECR, describe it in a task definition, run it on Fargate.',
+  nodes:{dev:N(90,190,'Your laptop','docker build',C.grey,{w:130}),ecr:N(290,80,'ECR','private registry',C.pink,{w:140}),td:N(290,310,'Task definition','image · CPU · 8080',C.orange,{w:160}),cl:N(520,190,'ECS cluster','Fargate',C.violet,{w:140}),task:N(740,190,'Task','container :8080',C.aws,{ink:'#1a1a1a',w:140,hide:1}),user:N(740,60,'Browser','public IP',C.amber,{ink:'#2a1f00',w:130})},
+  links:[['dev','ecr'],['ecr','td'],['td','cl'],['cl','task'],['ecr','task',-60],['user','task']],
+  steps:[S('dev','ecr','docker push','Build the image and push it to ECR (the guide also shows Docker Hub).',{c:C.grey}),S('ecr','td','image URI','The task definition points at the image URI with CPU, memory and port 8080.',{c:C.pink}),
+   S('td','cl','run task','Run the task in a Fargate cluster: no EC2 instances to manage.',{c:C.orange}),S('cl','task','start','',{c:C.violet,set:[['task',{show:1}]]}),S('ecr','task','pull image','Fargate pulls the image and starts the container.',{c:C.pink,bend:-60}),
+   S('user','task','GET :8080','Open the task’s public IP (its security group allows 8080).',{c:C.amber}),S('task','user','Hello from ECS!','',{c:C.teal,bend:40})]},
+ cicd:{t:'CI/CD with CodePipeline',d:'Every git push builds a new image and deploys it, with no manual JAR uploads.',
+  nodes:{dev:N(80,190,'Developer','git push',C.grey,{w:120}),gh:N(240,190,'GitHub','main',C.navy,{w:110}),cp:N(430,80,'CodePipeline','orchestrates',C.green,{w:150}),cb:N(430,310,'CodeBuild','buildspec.yml',C.teal,{ink:'#06281f',w:150}),ecr:N(640,310,'ECR','new image',C.pink,{w:120}),dep:N(640,80,'Deploy stage','ECS / Beanstalk',C.orange,{w:150}),live:N(830,190,'Live app','new version',C.aws,{ink:'#1a1a1a',w:120})},
+  links:[['dev','gh'],['gh','cp'],['cp','cb'],['cb','ecr'],['cp','dep'],['ecr','dep'],['dep','live']],
+  steps:[S('dev','gh','git push','A developer pushes to main.',{c:C.grey}),S('gh','cp','webhook','Source stage: CodePipeline sees the new commit.',{c:C.navy}),S('cp','cb','build','Build stage: CodeBuild runs buildspec.yml (mvn package, docker build).',{c:C.green}),
+   S('cb','ecr','docker push','post_build pushes the image to ECR and writes imagedefinitions.json.',{c:C.teal}),S('cb','cp','artifact','',{c:C.teal}),S('cp','dep','deploy','Deploy stage updates ECS (or Beanstalk) with the new image.',{c:C.green}),
+   S('ecr','dep','pull',''),S('dep','live','v2 live','New version is live. Do this 20 times a day if you like.',{c:C.orange})]},
+ sls:{t:'Serverless app',d:'The serverless stack from the guide: S3 + CloudFront frontend, Cognito login, API Gateway, Lambda and DynamoDB.',
+  nodes:{client:N(90,190,'Client','web / mobile',C.amber,{ink:'#2a1f00',w:130}),s3:N(300,60,'S3 + CloudFront','React frontend',C.green,{w:160}),cog:N(300,320,'Cognito','login · JWT',C.pink,{w:130}),apigw:N(330,190,'API Gateway','REST / HTTP',C.violet,{w:140}),lam:N(560,190,'Lambda','Java handler',C.orange,{w:130}),ddb:N(780,110,'DynamoDB','Users',C.sky,{w:130}),cw:N(780,290,'CloudWatch','logs · metrics',C.grey,{w:140})},
+  links:[['client','s3'],['client','cog'],['client','apigw'],['apigw','lam'],['lam','ddb'],['lam','cw']],
+  steps:[S('client','s3','load app','The React app loads from S3 through CloudFront (CDN + HTTPS).',{c:C.green}),S('client','cog','sign in','The user signs in with Cognito and gets a JWT.',{c:C.pink}),S('client','apigw','GET /users + JWT','The app calls API Gateway with the token.',{c:C.amber}),
+   S('apigw','lam','invoke','API Gateway validates the token and invokes Lambda.',{c:C.violet}),S('lam','ddb','GetItem','Lambda reads DynamoDB…',{c:C.orange}),S('ddb','lam','item','',{c:C.sky}),S('lam','cw','logs','…and writes logs to CloudWatch.',{c:C.grey}),
+   S('lam','apigw','JSON',''),S('apigw','client','200 OK','You paid only for this request. No servers anywhere.',{c:C.teal})]},
+ eks:{t:'EKS (Kubernetes)',d:'AWS runs the Kubernetes control plane; you deploy with kubectl as usual.',
+  nodes:{dev:N(80,190,'kubectl','apply -f yml',C.grey,{w:120}),cp:N(280,190,'EKS control plane','managed by AWS',C.blue,{w:170}),ecr:N(280,330,'ECR','image',C.pink,{w:110}),ng:N(500,110,'Node group','EC2 workers',C.aws,{ink:'#1a1a1a',w:140}),pods:N(700,110,'Pods ×2','springboot-app',C.blue,{w:140,hide:1}),lb:N(700,290,'LoadBalancer','EXTERNAL-IP',C.violet,{w:140,hide:1}),user:N(845,200,'Users','',C.amber,{ink:'#2a1f00',w:90})},
+  links:[['dev','cp'],['cp','ng'],['ecr','ng'],['ng','pods'],['cp','lb'],['lb','pods'],['user','lb']],
+  steps:[S('dev','cp','apply','aws eks update-kubeconfig points kubectl at the cluster; apply sends Deployment + Service YAML.',{c:C.grey}),S('cp','ng','schedule','The managed control plane schedules pods onto the node group.',{c:C.blue}),
+   S('ecr','ng','pull image','Nodes pull the image from ECR…',{c:C.pink}),S('ng','pods','run','…and start the pods.',{c:C.aws,set:[['pods',{show:1}]]}),S('cp','lb','create LB','type: LoadBalancer makes AWS create a load balancer with an external address.',{c:C.blue,set:[['lb',{show:1}]]}),
+   S('user','lb','GET','Users hit the external address…',{c:C.amber}),S('lb','pods','','…and traffic is spread across the pods.',{c:C.violet}),S('pods','user','200 OK','',{c:C.teal,bend:-40})]},
+ fan:{t:'SNS → SQS fan-out',d:'One event, many consumers: the user-signup example from the guide, with a dead-letter queue for failures.',
+  nodes:{app:N(90,190,'Signup service','publish',C.blue,{w:140}),sns:N(300,190,'SNS topic','user-signup',C.pink,{w:140}),email:N(530,60,'Email','notify admin',C.amber,{ink:'#2a1f00',w:130}),lam:N(530,190,'Lambda','welcome coupon',C.orange,{w:140}),sqs:N(530,320,'SQS queue','signup-log',C.violet,{w:140}),con:N(770,320,'Consumer','save logs',C.grey,{w:130}),dlq:N(770,170,'Dead-letter queue','failed msgs',C.pink,{w:150,hide:1})},
+  links:[['app','sns'],['sns','email'],['sns','lam'],['sns','sqs'],['sqs','con'],['sqs','dlq']],
+  steps:[S('app','sns','John signed up','The signup service publishes one message to the SNS topic…',{c:C.blue}),S('sns','email','','…SNS fans it out to every subscriber: email…',{c:C.pink}),S('sns','lam','','…a Lambda that creates a welcome coupon…',{c:C.pink}),S('sns','sqs','','…and an SQS queue for logging.',{c:C.pink}),
+   S('sqs','con','receive','The consumer long-polls the queue, processes the message, then deletes it.',{c:C.violet}),S('con','sqs','delete','',{c:C.grey}),
+   {n:'If processing fails 5 times (maxReceiveCount), SQS moves the message to the dead-letter queue so it can’t block others.',set:[['dlq',{show:1}]]},S('sqs','dlq','after 5 fails','',{bad:1})]},
+ sec:{t:'Secrets Manager at runtime',d:'No passwords in application.properties: the app fetches them at startup, and rotation changes them safely.',
+  nodes:{app:N(100,190,'Spring Boot app','on startup',C.blue,{w:160}),sm:N(370,190,'Secrets Manager','myapp/db/credentials',C.violet,{w:190}),iam:N(370,330,'IAM role','GetSecretValue ✓',C.pink,{w:160}),ct:N(370,60,'CloudTrail','audit log',C.grey,{w:130}),rds:N(690,190,'RDS MySQL','javatechiedb',C.blue,{w:150}),rot:N(690,60,'Rotation Lambda','every 30 days',C.orange,{w:160})},
+  links:[['app','sm'],['sm','iam'],['sm','ct'],['app','rds',60],['rot','rds'],['rot','sm']],
+  steps:[S('app','sm','GetSecretValue','At startup the app asks Secrets Manager for myapp/db/credentials.',{c:C.blue}),S('sm','iam','allowed?','IAM checks the app’s role may read this secret.',{c:C.violet}),S('iam','sm','✓','',{c:C.green}),
+   S('sm','ct','log read','The read is recorded in CloudTrail.',{c:C.grey}),S('sm','app','{username,password}','The app gets the JSON and builds its DataSource.',{c:C.violet}),S('app','rds','connect','It connects to RDS, with no password in any file.',{c:C.blue,bend:60}),
+   S('rot','rds','new password','Every 30 days the rotation Lambda sets a new password in RDS…',{c:C.orange}),S('rot','sm','update secret','…and in the secret, so apps pick it up next time.',{c:C.orange})]}};
+const flP=Player($('#fl'),$('#flLog'),$('#flSteps'));let flK='ec2';
+$('#flT').innerHTML=Object.entries(FLOWS).map(([k,f])=>`<button data-k="${k}" aria-selected="${k===flK}">${f.t}</button>`).join('');
+function flDraw(){const f=FLOWS[flK];flP.draw(f,f.steps.filter(s=>s.n).map(s=>s.n));$('#flTitle').textContent=f.t;$('#flDesc').textContent=f.d}
+$('#flT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;flK=b.dataset.k;flP.stop();$('#flT').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));flDraw();logTo($('#flLog'),'Press “Play this flow”.',C.green)});
+$('#flPlay').onclick=async()=>{flDraw();if(await flP.play(FLOWS[flK].steps))logTo($('#flLog'),'Done. Press play to watch it again.',C.green)};flDraw();
+
+/* PROD INCIDENTS */
+const I=(id,t,sev,svc,o)=>({id,t,sev,svc,...o});
+const INC=[
+ I('sg','App unreachable after deploy','SEV1','EC2',{nodes:{user:N(130,170,'Browser','IP:8080',C.amber,{ink:'#2a1f00'}),sg:N(450,170,'Security group','inbound: 22 only',C.grey,{w:170}),ec2:N(760,170,'EC2 app','listening :8080',C.aws,{ink:'#1a1a1a'})},links:[['user','sg'],['sg','ec2']],
+  brk:[S('user','sg','GET :8080','The browser sends a request to port 8080…',{bad:1}),{n:'…and it times out. The security group has no rule for 8080, so packets are dropped silently.',bad:1,set:[['sg',{color:C.pink}]]}],
+  fix:[{n:'Fix: add an inbound rule for TCP 8080, keep SSH 22 limited to your IP.',set:[['sg',{color:C.green,sub:'22 (my IP) · 8080'}]]},S('user','sg','GET :8080','Now the request is allowed through…',{c:C.amber}),S('sg','ec2',''),S('ec2','user','200 OK','…and the app answers.',{c:C.teal,bend:-60})],
+  sym:['Browser spins, then ERR_CONNECTION_TIMED_OUT','App logs say “Tomcat started on port 8080”','curl localhost:8080 works on the instance itself'],cause:'The security group only allows SSH (22). Port 8080 is closed, so requests time out (a closed security group never answers “refused”).',
+  fixl:['Add an inbound rule for TCP 8080, or put a load balancer in front and open 80/443 only','Restrict SSH to your IP','Make sure the app listens on 0.0.0.0'],prev:['Define security groups as code (CloudFormation/Terraform)','Health checks behind a load balancer'],code:'f-sg'}),
+ I('pool','RDS: “Too many connections”','SEV1','RDS',{nodes:{asg:N(150,170,'EC2 × 10','pool 50 each',C.aws,{ink:'#1a1a1a',w:150}),proxy:N(450,300,'RDS Proxy','shares connections',C.violet,{w:160,hide:1}),rds:N(750,170,'RDS MySQL','small instance',C.blue,{w:160})},links:[['asg','rds'],['asg','proxy'],['proxy','rds']],
+  brk:[S('asg','rds','500 connections','Auto Scaling grows to 10 instances; each Hikari pool opens up to 50 connections…',{bad:1}),{n:'…500 connections, far more than a small RDS instance’s max_connections. New queries fail.',bad:1,set:[['rds',{color:C.pink,sub:'Too many connections'}]]}],
+  fix:[{n:'Fix: cap each pool (maximum-pool-size: 10) and put RDS Proxy in front.',set:[['asg',{sub:'pool 10 each'}],['proxy',{show:1}]]},S('asg','proxy','pooled','Instances talk to the proxy…',{c:C.aws}),S('proxy','rds','few connections','…which reuses a small set of DB connections.',{c:C.violet,set:[['rds',{color:C.blue,sub:'healthy'}]]})],
+  sym:['SQLNonTransientConnectionException: Too many connections','Starts right after a scale-out or a deploy','DB CPU is fine but DatabaseConnections is at the limit'],cause:'Every instance (or Lambda) opens its own pool. Scaling out multiplies connections beyond max_connections, which depends on the DB instance memory.',
+  fixl:['Lower maximum-pool-size per instance','Use RDS Proxy, especially with Lambda','Scale the DB class up if you really need more'],prev:['Alarm on DatabaseConnections at 80% of the limit','Load-test with the real number of instances'],code:'f-pool'}),
+ I('cold','Lambda: slow first request','SEV3','Lambda',{nodes:{user:N(110,170,'User','GET /users',C.amber,{ink:'#2a1f00',w:120}),apigw:N(330,170,'API Gateway','',C.violet),lam:N(570,170,'Lambda (Java)','',C.orange,{w:160}),ddb:N(800,170,'DynamoDB','',C.sky,{w:120})},links:[['user','apigw'],['apigw','lam'],['lam','ddb']],
+  brk:[S('user','apigw','GET','After a quiet period a request arrives…',{c:C.amber}),S('apigw','lam','invoke',''),{n:'Cold start: AWS creates an environment, starts the JVM and Spring. Several seconds.',bad:1,w:1800,set:[['lam',{color:C.pink,sub:'init 3–8 s'}]]},S('lam','ddb','',''),S('lam','user','200 (slow)','The user waited seconds for the first response.',{bad:1,bend:-60})],
+  fix:[{n:'Fix: turn on SnapStart; Lambda restores a snapshot of an initialised JVM.',set:[['lam',{color:C.orange,sub:'SnapStart: restored'}]]},S('apigw','lam','invoke','',{c:C.violet}),S('lam','ddb','',''),S('lam','user','200 fast','First request is now fast too.',{c:C.teal,bend:-60})],
+  sym:['First call after idle takes seconds; later calls are fast','“Init Duration” in REPORT log lines','High p99 latency'],cause:'A new execution environment must start the JVM and your framework before handling the request. Java with Spring is heavy to start.',
+  fixl:['Enable SnapStart for Java functions','Or provisioned concurrency to keep environments warm (costs money while idle)','Slim the JAR, initialise clients outside the handler, add memory (more CPU)'],prev:['Watch Init Duration in CloudWatch','Use ECS/Fargate for always-busy APIs'],code:'f-cold'}),
+ I('dlq','SQS: one bad message loops forever','SEV2','SQS',{nodes:{prod:N(130,170,'Order service','',C.blue),q:N(420,170,'orders-queue','',C.violet),con:N(720,170,'Consumer','',C.grey),dlq:N(720,300,'orders-dlq','dead letters',C.pink,{hide:1})},links:[['prod','q'],['q','con'],['q','dlq']],
+  brk:[S('prod','q','bad JSON','A malformed message lands in the queue.',{c:C.blue}),S('q','con','receive','The consumer receives it, throws an exception and never deletes it…',{c:C.violet,set:[['con',{color:C.pink,sub:'exception'}]]}),S('con','q','visible again','',{bad:1}),S('q','con','receive','…after the visibility timeout it comes back. Again. And again.',{c:C.violet}),S('con','q','visible again','',{bad:1})],
+  fix:[{n:'Fix: add a dead-letter queue with maxReceiveCount = 5.',set:[['dlq',{show:1}],['con',{color:C.grey,sub:''}]]},S('q','con','receive #5','',{c:C.violet}),S('con','q','fail','',{bad:1}),S('q','dlq','moved','After 5 tries SQS moves it to the DLQ. Other messages flow normally; inspect the DLQ later.',{c:C.pink})],
+  sym:['Same message ID in logs again and again','ApproximateAgeOfOldestMessage keeps rising','Consumers burn time on one message'],cause:'The consumer fails before deleteMessage. After the visibility timeout the message reappears, forever, because there is no redrive policy.',
+  fixl:['Add a DLQ with maxReceiveCount','Visibility timeout longer than processing time','Idempotent processing (standard queues can redeliver)'],prev:['Alarm when the DLQ is not empty','Validate messages at the producer'],code:'f-dlq'}),
+ I('ddb','DynamoDB throttling on sale day','SEV2','DynamoDB',{nodes:{app:N(180,170,'App × 6','PutItem',C.aws,{ink:'#1a1a1a'}),ddb:N(620,170,'DynamoDB Orders','provisioned 50 WCU',C.sky,{w:190})},links:[['app','ddb']],
+  brk:[S('app','ddb','PutItem','Sale traffic: writes pour in…',{c:C.aws}),S('app','ddb','PutItem','',{bad:1}),{n:'…above the provisioned capacity. DynamoDB rejects writes.',bad:1,set:[['ddb',{color:C.pink,sub:'ProvisionedThroughputExceeded'}]]},S('app','ddb','retry…','',{bad:1})],
+  fix:[{n:'Fix: switch to on-demand capacity (or auto scaling) and use a high-cardinality key.',set:[['ddb',{color:C.sky,sub:'on-demand capacity'}]]},S('app','ddb','PutItem','',{c:C.aws}),S('app','ddb','PutItem','Writes succeed at sale volume.',{c:C.aws})],
+  sym:['ProvisionedThroughputExceededException','ThrottledRequests metric above zero','Latency spikes, then errors'],cause:'Writes exceeded provisioned write capacity, or one hot partition key took most of the traffic.',
+  fixl:['On-demand capacity or capacity auto scaling','Spread load with a high-cardinality partition key','Let the SDK retry with exponential backoff'],prev:['Alarm on ThrottledRequests','Load-test at sale volume'],code:'f-ddb'}),
+ I('iam','AccessDenied from the SDK','SEV2','IAM',{nodes:{app:N(150,170,'App on EC2','role: app-role',C.aws,{ink:'#1a1a1a',w:150}),iam:N(450,170,'IAM','policy check',C.pink),s3:N(760,170,'S3 bucket','',C.green)},links:[['app','iam'],['iam','s3']],
+  brk:[S('app','iam','PutObject?','The app tries to upload to S3…',{c:C.aws}),{n:'…but its role has no policy for s3:PutObject on this bucket.',bad:1,set:[['iam',{sub:'not allowed ✕'}]]},S('iam','app','AccessDenied 403','',{bad:1,bend:-50})],
+  fix:[{n:'Fix: grant exactly s3:PutObject on arn:aws:s3:::my-bucket/* to app-role.',set:[['iam',{color:'#c9184a',sub:'s3:PutObject ✓'}]]},S('app','iam','PutObject','',{c:C.aws}),S('iam','s3','allowed','Upload succeeds.',{c:C.green,set:[['s3',{sub:'+1 object'}]]})],
+  sym:['S3Exception: Access Denied (Status Code: 403)','Works on your laptop (admin keys) but not on EC2'],cause:'The role or user the app really runs as has no policy that allows that action on that resource.',
+  fixl:['Read the error: it names the principal, action and resource','Add exactly that permission','Check identity with aws sts get-caller-identity'],prev:['Least-privilege policy per service','Test with the same role as production'],code:'f-iam'}),
+ I('keys','Access keys leaked on GitHub','SEV1','IAM',{nodes:{dev:N(120,170,'Developer','git push',C.grey,{w:130}),gh:N(370,170,'Public GitHub','application.yml',C.navy,{w:160}),bot:N(600,60,'Attacker bot','scans repos',C.pink,{w:140}),acct:N(790,170,'Your account','',C.aws,{ink:'#1a1a1a',w:140})},links:[['dev','gh'],['gh','bot'],['bot','acct']],
+  brk:[S('dev','gh','keys in yml','Access keys get committed in application.yml.',{c:C.grey}),S('gh','bot','found','Bots scan public repos and find them within minutes.',{bad:1}),S('bot','acct','launch 50 servers','They use your account to mine crypto.',{bad:1,set:[['acct',{color:C.pink,sub:'huge bill'}]]})],
+  fix:[{n:'Fix: deactivate and delete the key now, check CloudTrail, remove unknown resources.',set:[['acct',{color:C.aws,sub:'key disabled'}],['bot',{color:C.grey,sub:'blocked'}]]},{n:'Then stop using keys in code: IAM roles on EC2/ECS/Lambda + Secrets Manager.',set:[['gh',{sub:'no secrets in repo'}]]},S('dev','gh','clean push','',{c:C.grey})],
+  sym:['Unknown EC2 instances in other regions','AWS emails about exposed credentials','Bill jumps overnight'],cause:'Long-lived access keys were committed to a public repository.',
+  fixl:['Deactivate and delete the key immediately','Check CloudTrail; terminate anything you don’t recognise','Rewrite git history','Use IAM roles and Secrets Manager instead of keys'],prev:['Secret scanning (git-secrets) on every push','Budgets and billing alarms'],code:'f-keys'}),
+ I('disk','EC2 disk full','SEV2','EC2',{nodes:{app:N(220,170,'EC2 app','writes logs',C.aws,{ink:'#1a1a1a'}),ebs:N(560,170,'EBS 8 GB','/var/log',C.grey),cwl:N(560,300,'CloudWatch Logs','',C.violet,{w:170,hide:1})},links:[['app','ebs'],['app','cwl']],
+  brk:[S('app','ebs','logs…','Logs grow day after day on the 8 GB root disk…',{c:C.aws}),S('app','ebs','logs…','',{c:C.aws}),{n:'…until the disk is full. Writes fail and the app crashes.',bad:1,set:[['ebs',{color:C.pink,sub:'100% full'}],['app',{color:C.pink,sub:'No space left on device'}]]}],
+  fix:[{n:'Fix: free space, rotate logs with limits, ship logs to CloudWatch Logs.',set:[['ebs',{color:C.grey,sub:'35% · rotated'}],['cwl',{show:1}],['app',{color:C.aws,sub:'healthy'}]]},S('app','cwl','ship logs','Logs live in CloudWatch, not on the disk.',{c:C.violet})],
+  sym:['IOException: No space left on device','df -h shows 100%','App or database stops writing'],cause:'Logs, uploads or heap dumps grow forever on the small root volume.',
+  fixl:['Free space now (compress/delete old logs)','Log rotation with size, history and total caps','Ship logs to CloudWatch Logs','Grow the EBS volume if needed'],prev:['CloudWatch agent alarm on disk_used_percent > 80%'],code:'f-disk'}),
+ I('504','API Gateway 504 on long requests','SEV2','API Gateway',{nodes:{user:N(110,170,'Client','',C.amber,{ink:'#2a1f00',w:110}),apigw:N(350,170,'API Gateway','29 s limit',C.violet),app:N(620,170,'Report API','needs 60 s',C.aws,{ink:'#1a1a1a'}),sqs:N(620,300,'SQS + worker','async',C.orange,{hide:1})},links:[['user','apigw'],['apigw','app'],['app','sqs']],
+  brk:[S('user','apigw','GET /report','The client asks for a big report…',{c:C.amber}),S('apigw','app','',''),{n:'…which takes 60 seconds to build.',w:1500},S('apigw','user','504 timeout','API Gateway gives up after 29 seconds.',{bad:1,set:[['apigw',{color:C.pink}]]})],
+  fix:[{n:'Fix: accept fast, work in the background.',set:[['sqs',{show:1}],['apigw',{color:C.violet}]]},S('user','apigw','POST /reports','',{c:C.amber}),S('apigw','app','',''),S('app','sqs','job','The API puts a job on SQS…',{c:C.orange}),S('app','user','202 + jobId','…and immediately returns 202 with a job id.',{c:C.teal,bend:-70}),S('sqs','app','done','A worker builds the report.',{c:C.orange}),S('user','apigw','GET status','The client polls (or gets notified) and downloads it.',{c:C.amber})],
+  sym:['HTTP 504 after about 29–30 seconds','Backend logs show the request finished later'],cause:'REST API Gateway waits at most 29 seconds for the backend; long synchronous work cannot fit.',
+  fixl:['Return 202 + job id, process with SQS/worker, poll or notify','Speed up slow queries'],prev:['Keep API calls fast; move heavy work async'],code:'f-504'}),
+ I('ecs','ECS tasks keep restarting','SEV1','ECS',{nodes:{alb:N(160,170,'Load balancer','health check: /',C.violet,{w:170}),task:N(470,170,'ECS task','container :8081',C.orange,{w:160}),cw:N(770,170,'CloudWatch Logs','',C.grey,{w:160})},links:[['alb','task'],['task','cw']],
+  brk:[S('alb','task','GET / (health)','The load balancer health-checks the task on the wrong port/path…',{bad:1}),{n:'…the check fails, ECS stops the task and starts a new one. Forever.',bad:1,set:[['task',{color:C.pink,sub:'unhealthy → STOPPED'}]]},S('task','cw','logs','Logs show the app was actually fine.',{c:C.grey})],
+  fix:[{n:'Fix: containerPort 8080 = server.port, health check /actuator/health, grace period 60 s.',set:[['task',{color:C.orange,sub:'8080 · /actuator/health'}],['alb',{sub:'health: /actuator/health'}]]},S('alb','task','health check','',{c:C.violet}),S('task','alb','200 UP','Healthy targets stay up.',{c:C.teal,bend:-50})],
+  sym:['Tasks cycle PROVISIONING → RUNNING → STOPPED','stoppedReason: failed ELB health checks','Service never reaches the desired count'],cause:'Container port or health-check path doesn’t match the app, or Spring Boot needs longer to start than the grace period.',
+  fixl:['Match containerPort and server.port','Health check /actuator/health returning 200','Set healthCheckGracePeriodSeconds'],prev:['Always read stoppedReason and logs first'],code:'f-ecs'}),
+ I('az','A whole zone goes down','SEV1','EC2 / RDS',{nodes:{lb:N(150,170,'Load balancer','',C.violet),a:N(520,80,'Zone A','app + database',C.aws,{ink:'#1a1a1a',w:180}),b:N(520,270,'Zone B','(nothing here)',C.grey,{w:180})},links:[['lb','a'],['lb','b']],
+  brk:[{n:'Zone A has a power problem.',bad:1,set:[['a',{color:C.pink,sub:'zone outage ✕'}]]},S('lb','a','GET','Everything lived in one zone, so the whole site is down.',{bad:1})],
+  fix:[{n:'Fix: Auto Scaling across two zones and RDS Multi-AZ.',set:[['b',{color:C.aws,sub:'app + DB standby → primary'}]]},S('lb','b','GET','Traffic goes to the healthy zone; RDS fails over to the standby automatically.',{c:C.teal})],
+  sym:['Everything unreachable at once','AWS Health Dashboard reports a zone problem'],cause:'Single-AZ design: all instances and the database in one availability zone.',
+  fixl:['Auto Scaling group with subnets in at least two zones','RDS Multi-AZ','Connect by the RDS endpoint name, never an IP'],prev:['Practise failover (game days)'],code:'f-az'}),
+ I('bill','Surprise bill at month end','SEV3','Billing',{nodes:{acct:N(170,170,'Your account','',C.aws,{ink:'#1a1a1a'}),idle:N(500,80,'Forgotten EC2 + RDS','running 24×7',C.pink,{w:190}),nat:N(500,270,'NAT gateway + EIPs','unused',C.pink,{w:190}),bud:N(780,170,'AWS Budgets','alert at 80%',C.green,{w:150,hide:1})},links:[['idle','acct'],['nat','acct'],['bud','acct']],
+  brk:[S('idle','acct','₹₹₹','Test servers and databases were never stopped…',{bad:1}),S('nat','acct','₹₹','…and a NAT gateway and spare Elastic IPs bill every hour.',{bad:1,set:[['acct',{color:C.pink,sub:'bill × 5'}]]})],
+  fix:[{n:'Fix: budgets with alerts, clean up idle resources, tag everything.',set:[['bud',{show:1}]]},S('bud','acct','alert','Budgets warn you at 80% instead of at month end.',{c:C.green}),{n:'Idle resources stopped or deleted.',set:[['idle',{color:C.grey,sub:'stopped / deleted'}],['nat',{color:C.grey,sub:'deleted'}],['acct',{color:C.aws,sub:'back to normal'}]]}],
+  sym:['Bill far above expected','Cost Explorer: EC2, RDS or NAT at the top'],cause:'Forgotten test resources, NAT gateways and idle Elastic IPs, and no budget alerts.',
+  fixl:['AWS Budgets with email alerts','Stop/terminate idle resources; schedule dev shutdown at night','Tag resources by project/owner'],prev:['Check Cost Explorer every week'],code:'f-bill'}),
+ I('s3pub','Private files in a public bucket','SEV1','S3',{nodes:{anyone:N(150,170,'Anyone online','',C.pink,{w:150}),s3:N(470,170,'S3 bucket','public-read',C.pink,{w:150}),app:N(780,170,'Your app','presigned URLs',C.green,{w:150,hide:1})},links:[['anyone','s3'],['app','s3']],
+  brk:[S('anyone','s3','GET invoice.pdf','Someone guesses or finds a file URL…',{bad:1}),S('s3','anyone','data leak','…and downloads customer invoices.',{bad:1,bend:-50})],
+  fix:[{n:'Fix: turn on Block Public Access for the bucket and the account.',set:[['s3',{color:C.green,sub:'Block Public Access ON'}]]},S('anyone','s3','GET','',{c:C.pink}),S('s3','anyone','403 Forbidden','Direct access is denied.',{c:C.grey,bend:-50}),{n:'The app shares single files with 10-minute presigned URLs.',set:[['app',{show:1}]]},S('app','s3','presign','',{c:C.green})],
+  sym:['Files reachable without login','Security scanners or emails warn about a public bucket'],cause:'Block Public Access was turned off (as in quick tutorials) and a bucket policy or ACL made objects public.',
+  fixl:['Turn on Block Public Access (bucket + account)','Use presigned URLs for sharing','Turn on default encryption'],prev:['AWS Config / Security Hub rules for public buckets'],code:'f-s3pub'})];
+const piP=Player($('#pi'),$('#piLog'),null);let piK='sg',piBusy=false;
+const sevC={SEV1:C.pink,SEV2:C.orange,SEV3:C.amber};
+$('#inc').innerHTML=INC.map(x=>`<button class="ib" data-k="${x.id}" aria-pressed="${x.id===piK}"><span class="sev" style="background:${sevC[x.sev]}">${x.sev}</span>${esc(x.t)}<small>${esc(x.svc)}</small></button>`).join('');
+function piShow(k){piK=k;piP.stop();piBusy=false;const x=INC.find(i=>i.id===k);$('#inc').querySelectorAll('.ib').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));piP.draw(x);
+ logTo($('#piLog'),'Press “Show the problem”.',C.pink);
+ $('#pd').innerHTML=`<h3>${esc(x.t)}</h3><span class="sev" style="background:${sevC[x.sev]}">${x.sev}</span> <b>${esc(x.svc)}</b><h4>Symptoms</h4><ul>${x.sym.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><h4>Root cause</h4><p>${esc(x.cause)}</p>
+ <h4>Fix</h4><ul>${x.fixl.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><h4>Prevent it next time</h4><ul>${x.prev.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>${codeBlock(x.code,'Fix in code / config')}`}
+$('#inc').addEventListener('click',e=>{const b=e.target.closest('.ib');if(b){piShow(b.dataset.k);if(innerWidth<900)$('#pi').scrollIntoView({block:'center'})}});
+$('#piBreak').onclick=async()=>{const x=INC.find(i=>i.id===piK);piP.draw(x);await piP.play(x.brk)};
+$('#piFix').onclick=async()=>{const x=INC.find(i=>i.id===piK);piP.draw(x);x.brk.forEach(s=>(s.set||[]).forEach(([k,o])=>piP.setNode(k,{...o,show:0})));if(await piP.play(x.fix))logTo($('#piLog'),'Fixed. Read the panel for the full checklist.',C.green)};
+piShow('sg');
+
+/* PRODUCTION DEPLOYMENT */
+const pdP=Player($('#pdsvg'),$('#pdLog'),$('#pdSteps'));
+const PD={zones:[[20,28,1060,150,'1 · CI: source → build → image registry','#ff990088'],[20,198,1060,135,'2 · Staging, tests and approval','#3a86ff88'],[20,350,1060,195,'3 · Production: CodeDeploy blue/green on ECS Fargate','#06d6a088']],
+ nodes:{dev:N(90,105,'Developer','pull request',C.grey,{w:120}),gh:N(255,105,'GitHub','PR checks · main','#57606a',{w:130}),cp:N(440,105,'CodePipeline','orchestrator',C.green,{w:140}),cb:N(640,105,'CodeBuild','test · build · push',C.teal,{ink:'#06281f',w:150}),ecr:N(850,105,'ECR','image scanned',C.pink,{w:140}),
+  sns:N(255,268,'SNS / Slack','release manager',C.amber,{ink:'#2a1f00',w:140}),appr:N(440,268,'Manual approval','pipeline paused',C.violet,{w:150}),it:N(640,268,'CodeBuild','integration tests',C.teal,{ink:'#06281f',w:150}),stg:N(830,268,'Staging ECS','rolling update',C.blue,{w:140}),cw:N(1005,268,'CloudWatch','alarms',C.grey,{w:125}),
+  cd:N(255,450,'CodeDeploy','canary 10% · 5 min',C.orange,{w:160}),blue:N(520,405,'Blue tasks','v1 · serving 100%',C.blue,{w:160}),green:N(520,500,'Green tasks','v2 (new)',C.green,{w:160,hide:1}),alb:N(780,450,'ALB','prod :443 · test :8443',C.violet,{w:170}),users:N(990,450,'Users','',C.amber,{ink:'#2a1f00',w:110})},
+ links:[['dev','gh'],['gh','cp'],['cp','cb'],['cb','ecr'],['ecr','stg'],['stg','it'],['it','appr'],['appr','sns'],['appr','cd'],['cd','blue'],['cd','green'],['blue','alb'],['green','alb'],['alb','users'],['cw','cd',-80]]};
+const common=[S('dev','gh','PR','A developer opens a pull request. GitHub runs unit tests and a teammate reviews the code.',{c:C.grey}),
+ S('gh','cp','merge to main','Merging to main triggers CodePipeline (Source stage, through a CodeStar connection to GitHub).',{c:C.navy}),
+ S('cp','cb','build','Build stage: CodeBuild runs buildspec.yml: mvn verify (tests), docker build, tag = git SHA.',{c:C.green}),
+ S('cb','ecr','push :a1b2c3d','The image is pushed to ECR and scanned for known vulnerabilities.',{c:C.teal,set:[['ecr',{sub:'shop-api:a1b2c3d'}]]}),
+ S('cb','cp','artifacts','CodeBuild hands taskdef.json, appspec.yaml and imageDetail.json to the pipeline (stored in S3).',{c:C.teal}),
+ S('ecr','stg','deploy staging','Staging stage: ECS rolling update of the staging service with the new image.',{c:C.blue,set:[['stg',{sub:'v2 running'}]]}),
+ S('stg','it','run tests','Test stage: CodeBuild runs integration/API tests against staging.',{c:C.teal}),S('it','appr','tests passed ✓','',{c:C.green}),
+ S('appr','sns','approve?','Approval stage: the pipeline pauses and SNS emails/Slacks the release manager.',{c:C.violet}),S('sns','appr','Approved ✓','The release manager checks staging and clicks Approve.',{c:C.amber}),
+ S('appr','cd','deploy prod','Production stage: CodeDeploy starts an ECS blue/green deployment.',{c:C.violet}),
+ S('cd','green','start v2 tasks','CodeDeploy starts a new green task set (v2) next to the running blue v1.',{c:C.orange,set:[['green',{show:1}]]}),
+ S('alb','green','test :8443','The ALB test listener sends smoke tests to green only (AfterAllowTestTraffic hook).',{c:C.violet}),
+ S('cd','alb','shift 10%','Canary: 10% of real traffic moves to green for 5 minutes.',{c:C.orange,set:[['alb',{sub:'blue 90% · green 10%'}],['blue',{sub:'v1 · 90%'}],['green',{sub:'v2 · 10%'}]]}),
+ S('users','alb','requests','',{c:C.amber}),S('alb','green','10%','',{c:C.green})];
+const PDOK=[...common,S('cw','cd','alarms OK','CloudWatch alarms (5xx errors, latency) stay green during the canary…',{c:C.grey,bend:-80}),
+ S('cd','alb','shift 100%','…so CodeDeploy moves all traffic to green.',{c:C.orange,set:[['alb',{sub:'green 100%'}],['green',{sub:'v2 · 100%'}],['blue',{color:C.grey,sub:'idle: kept 30 min'}]]}),
+ {n:'Blue stays idle for 30 minutes so you can roll back instantly, then it is terminated.',w:1300,set:[['blue',{sub:'terminated'}]]},
+ S('cp','sns','succeeded ✓','Pipeline succeeded. The team gets a notification. Total time: often 20–40 minutes, zero downtime.',{c:C.green})];
+const PDBAD=[...common,S('cw','cd','ALARM: 5xx ↑','The canary’s 5xx errors jump: the CloudWatch alarm fires.',{bad:1,bend:-80,set:[['cw',{color:C.pink,sub:'ALARM'}],['green',{color:C.pink,sub:'v2 · errors'}]]}),
+ S('cd','alb','rollback','CodeDeploy rolls back automatically: 100% of traffic returns to blue v1.',{c:C.orange,set:[['alb',{sub:'blue 100%'}],['blue',{sub:'v1 · 100%'}]]}),
+ {n:'Green tasks are stopped. Only ~10% of users saw errors, for a few minutes.',w:1200,set:[['green',{color:C.grey,sub:'stopped'}]]},
+ S('cp','sns','failed ✕','The pipeline is marked failed and the team is notified with the alarm details.',{bad:1})];
+function pdDraw(steps){pdP.draw(PD,steps.filter(s=>s.n).map(s=>s.n))}
+$('#pdT').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;$('#pdT').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ const steps=b.dataset.m==='ok'?PDOK:PDBAD;$('#pdTitle').textContent=b.dataset.m==='ok'?'Good release':'Bad release, rolled back';pdDraw(steps);
+ if(await pdP.play(steps))logTo($('#pdLog'),b.dataset.m==='ok'?'Released to production with zero downtime.':'Rolled back automatically. Fix the bug and merge again.',b.dataset.m==='ok'?C.green:C.orange)});
+pdDraw(PDOK);
+
+const arP=Player($('#ar'),$('#arLog'),$('#arSteps'));
+const AR={zones:[[320,20,590,490,'VPC · 2 Availability Zones','#ff990088'],[345,55,150,430,'public subnets','#ffffff30'],[540,55,160,430,'private app subnets','#ffffff30'],[730,55,160,430,'database subnets','#ffffff30'],[928,20,162,490,'regional services','#3a86ff88']],
+ nodes:{users:N(70,265,'Users','browser / app',C.amber,{ink:'#2a1f00',w:120}),r53:N(215,265,'Route 53','api.shop.com',C.violet,{w:130}),alb:N(420,265,'ALB','HTTPS · ACM cert',C.violet,{w:125}),
+  ea:N(620,150,'ECS task','AZ-a · no public IP',C.aws,{ink:'#1a1a1a',w:135}),eb:N(620,385,'ECS task','AZ-b · no public IP',C.aws,{ink:'#1a1a1a',w:135}),ra:N(810,150,'RDS primary','AZ-a · writes',C.blue,{w:130}),rr:N(810,268,'Read replica','reads · async copy',C.sky,{w:130}),rb:N(810,385,'RDS standby','AZ-b · Multi-AZ',C.blue,{w:130}),
+  ecr:N(1009,100,'ECR','images',C.pink,{w:125}),sm:N(1009,225,'Secrets','Manager',C.violet,{w:125}),cw:N(1009,350,'CloudWatch','logs · metrics',C.grey,{w:125}),wafn:N(1009,460,'WAF','rules on ALB',C.green,{w:125})},
+ links:[['users','r53'],['users','alb',50],['alb','ea'],['alb','eb'],['ea','ra'],['eb','ra'],['ra','rb',110],['ra','rr'],['ea','rr']]};
+const AREQ=[S('users','r53','api.shop.com?','Route 53 resolves api.shop.com to the load balancer.',{c:C.amber}),S('r53','users','ALB address','',{c:C.violet}),
+ S('users','alb','HTTPS','The browser connects over HTTPS. The certificate comes from ACM; WAF can block bad traffic first.',{c:C.amber,bend:50}),
+ S('alb','ea','forward','The ALB, in the public subnets, forwards to a healthy task in a private subnet. Tasks have no public IP.',{c:C.violet}),
+ S('ea','ra','SQL','The app queries the RDS primary in a database subnet; only the app security group may connect.',{c:C.aws}),
+ S('ra','rb','sync copy','Every write is copied synchronously to the Multi-AZ standby in the other zone (not readable; it’s for failover).',{c:C.blue,bend:110}),S('ra','rr','async copy','Writes also flow asynchronously to the read replica, usually under a second behind.',{c:C.sky}),S('ea','rr','SELECT products','A read-only query (@Transactional(readOnly = true)) goes to the read replica, taking load off the primary.',{c:C.sky}),S('rr','ea','rows','',{c:C.sky}),
+ S('ea','cw','logs · metrics','Logs (awslogs driver) and metrics go to CloudWatch.',{c:C.grey}),S('ea','users','200 OK','',{c:C.teal,bend:-90})];
+const ABOOT=[{n:'Auto Scaling (or a deployment) starts a new task in AZ-b.',set:[['eb',{sub:'PROVISIONING'}]]},S('eb','ecr','pull image','It pulls the image from ECR, through a NAT gateway or a VPC endpoint.',{c:C.pink}),
+ S('eb','sm','DB password','ECS injects DB_PASSWORD from Secrets Manager (the "secrets" block in taskdef.json).',{c:C.violet}),
+ S('alb','eb','health check','The ALB calls /actuator/health until it returns 200…',{c:C.violet,set:[['eb',{sub:'starting Spring…'}]]}),{n:'…only then is the task registered and given traffic.',set:[['eb',{sub:'AZ-b · healthy ✓'}]]},S('alb','eb','traffic','',{c:C.teal})];
+const AAZ=[{n:'Zone A has a failure: the task and the database primary there go down.',bad:1,set:[['ea',{color:C.pink,sub:'zone down'}],['ra',{color:C.pink,sub:'zone down'}]]},
+ S('alb','ea','health check','The ALB health check fails and it stops sending traffic to zone A.',{bad:1}),
+ {n:'RDS Multi-AZ promotes the standby in zone B; the endpoint name stays the same (usually 1–2 minutes).',set:[['rb',{label:'RDS primary',sub:'AZ-b · promoted'}]]},
+ S('alb','eb','all traffic','All traffic goes to zone B; ECS starts a replacement task to restore the count.',{c:C.teal}),S('eb','rb','SQL','The app reconnects to the same endpoint and carries on.',{c:C.aws})];
+$('#arT').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const steps=b.dataset.m==='req'?AREQ:b.dataset.m==='boot'?ABOOT:AAZ;
+ arP.draw(AR,steps.filter(s=>s.n).map(s=>s.n));if(await arP.play(steps))logTo($('#arLog'),'Done. Try another one.',C.green)});
+arP.draw(AR,AREQ.filter(s=>s.n).map(s=>s.n));
+
+const SETUP=[['Network',C.aws,['VPC across 2 Availability Zones','Public subnets (ALB, NAT gateway), private app subnets (ECS), database subnets (RDS)','Security groups: ALB → app on 8080 only; app → RDS on 3306 only']],
+ ['Domain & HTTPS',C.violet,['Route 53 hosted zone and record api.shop.com → ALB','ACM certificate attached to the ALB 443 listener','Optional WAF web ACL on the ALB']],
+ ['Load balancer for blue/green',C.sky,['ALB with a prod listener (443) and a test listener (8443)','Two target groups: tg-blue and tg-green (target type ip), health check /actuator/health']],
+ ['Data & secrets',C.blue,['RDS MySQL Multi-AZ in the database subnets, automated backups on','Credentials in Secrets Manager (prod/shop/db), rotation on','Task execution role allowed to read that secret']],
+ ['Registry',C.pink,['ECR repository shop-api with scan on push','Lifecycle policy: keep the last 30 images']],
+ ['ECS cluster & service',C.orange,['Fargate cluster prod (and staging)','Task definition: CPU/memory, port 8080, awslogs, secrets','Service: desired count ≥ 2 across both AZs, deployment controller CODE_DEPLOY, auto scaling on CPU']],
+ ['CodeDeploy',C.orange,['Application (compute platform ECS) + deployment group prod','Blue/green with CodeDeployDefault.ECSCanary10Percent5Minutes','Auto rollback on failure and on CloudWatch alarm; keep blue 30 min']],
+ ['CodeBuild projects',C.teal,['Build: buildspec.yml, privileged mode for Docker, role can push to ECR','Integration tests: runs API tests against staging']],
+ ['CodePipeline',C.green,['Source (GitHub connection) → Build → DeployStaging → Test → Approval → DeployProd','Approval stage publishes to an SNS topic','Pipeline role with access to the projects, ECS, CodeDeploy, S3 artifacts']],
+ ['IAM roles',C.navy,['Pipeline role, CodeBuild role, CodeDeploy role','ECS task execution role (pull image, write logs, read secrets)','ECS task role (what the app itself may call: S3, SQS…)']],
+ ['Monitoring & alerts',C.grey,['Alarms: ALB 5xx, target response time, ECS CPU/memory, RDS connections','Dashboard for the service','SNS → email, or Slack/Teams via AWS Chatbot']]];
+$('#setup').innerHTML=SETUP.map(([t,c,l],i)=>`<div class="card"><h3><b style="background:${c}">${i+1}</b>${esc(t)}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+$('#pdFiles').innerHTML=[['p-stages','Pipeline stages'],['p-buildspec','buildspec.yml'],['p-taskdef','taskdef.json'],['p-appspec','appspec.yaml'],['p-cli','Create the pieces with the AWS CLI']].map(([id,t])=>`<div class="card" style="padding:16px">${codeBlock(id,t)}</div>`).join('');
+const PDT=[['GitHub','Code, pull requests, unit-test checks; merge to main starts the release'],['CodePipeline','Orchestrates the stages and passes artifacts between them'],['CodeBuild','Runs tests, builds the JAR and Docker image, runs integration tests'],['ECR','Stores versioned images (tag = git SHA) and scans them'],['S3','Holds pipeline artifacts (taskdef, appspec, imageDetail)'],
+ ['ECS Fargate','Runs the containers in private subnets across two zones'],['CodeDeploy','Blue/green release with canary traffic shifting and automatic rollback'],['ALB','HTTPS entry point; prod and test listeners; health checks'],['Route 53 + ACM','Domain name and TLS certificate'],['RDS Multi-AZ','The database, with a standby in the other zone'],['Secrets Manager','Database password injected into the task at start'],
+ ['IAM','Least-privilege roles for every stage and for the app'],['CloudWatch','Logs, metrics, alarms that can stop and roll back a release'],['SNS / AWS Chatbot','Approval requests and success/failure notifications']];
+$('#pdTbl').innerHTML=PDT.map(([s,j])=>`<tr><td><b>${esc(s)}</b></td><td>${esc(j)}</td></tr>`).join('');
+
+const RR=[['Purpose','High availability (failover)','Scale reads, offload reports'],['Can you query it?','No','Yes (read-only)'],['Replication','Synchronous','Asynchronous: may lag a little'],['Failover','Automatic, same endpoint','Manual promote to a standalone DB'],
+ ['Endpoint','Same as the primary','Its own endpoint'],['Location','Another AZ, same region','Same AZ, another AZ, or another region'],['How many','One standby (Multi-AZ DB cluster: two readable)','Up to 15 per MySQL/PostgreSQL source'],['Use for','Every production DB','Heavy read traffic, analytics, a cross-region copy']];
+$('#rrTbl').innerHTML=RR.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+$('#rrCode').innerHTML=codeBlock('c-replica','Create a replica and route reads to it in Spring Boot');
+const POL={iam:{h:['Type','Attached to','What it does','Example'],code:'c-pol-iam',rows:[
+ ['AWS managed','User, group or role','Ready-made by AWS; broad','AmazonS3ReadOnlyAccess'],['Customer managed','User, group or role','Your own reusable policy, least privilege','shop-api-dynamodb-access'],['Inline','One user, group or role','Embedded in a single identity; deleted with it','One-off exception'],
+ ['Resource-based','The resource','Says WHO (Principal) may access it; allows cross-account','S3 bucket policy, SQS queue policy, KMS key policy'],['Trust policy','A role','Who may assume the role','ecs-tasks.amazonaws.com may assume shop-api-task'],
+ ['Permissions boundary','User or role','Maximum permissions the identity can ever have','Developers can create roles but only within dev-boundary'],['SCP (Organizations)','Account or OU','Guardrail for every identity in the accounts','Deny leaving ap-south-1; deny disabling CloudTrail'],
+ ['Session policy','A temporary session','Narrows permissions for one AssumeRole session','Pass a policy when assuming a role'],['ACL','S3 bucket / object (legacy)','Old-style cross-account grants','Keep ACLs disabled; use bucket policies']]},
+ dep:{h:['Policy','Where','How traffic moves','When to use'],code:'c-pol-dep',rows:[
+ ['All at once','CodeDeploy · Beanstalk','Every instance/task switches together','Dev/test only: brief downtime or full blast radius'],['Rolling','ECS · Beanstalk','Replace a batch at a time','Default for ECS; cheap, slower, mixed versions briefly'],
+ ['Rolling with additional batch','Beanstalk','Adds a new batch first, so capacity never drops','Production on Beanstalk without extra full fleet'],['Immutable','Beanstalk','New instances in a temporary group, then swap','Safest Beanstalk option; fast rollback'],
+ ['Canary','CodeDeploy (ECS, Lambda)','Small % first, wait, then the rest','Production with alarms and auto rollback'],['Linear','CodeDeploy (ECS, Lambda)','Equal steps (e.g. +10% every minute)','Gradual exposure, more checkpoints'],
+ ['Blue/green','CodeDeploy · Beanstalk (swap URLs)','Full new copy, shift traffic, keep old for rollback','Zero downtime and instant rollback'],['Traffic splitting','Beanstalk','Sends a % of traffic to new instances for a time','Canary-style tests on Beanstalk']]},
+ scale:{h:['Policy','How it decides','Example','Good for'],code:'c-pol-scale',rows:[
+ ['Target tracking','Keeps a metric near a target, like a thermostat','Average CPU 60%','Most services: the default choice'],['Step scaling','Adds/removes by steps depending on alarm size','CPU > 70%: +1, > 90%: +3','Fine control over spikes'],
+ ['Simple scaling','One action per alarm, then a cooldown','CPU > 80%: +1 instance','Older setups; prefer target tracking'],['Scheduled','At set times','6 tasks at 9 PM for the sale','Known daily or weekly peaks'],['Predictive','Machine learning forecast from history (EC2 Auto Scaling)','Scale up before the morning rush','Regular, repeating traffic patterns']]}};
+let polK='iam';function polShow(k){polK=k;const d=POL[k];$('#polT').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
+ $('#polH').innerHTML=d.h.map(h=>`<th>${esc(h)}</th>`).join('');$('#polB').innerHTML=d.rows.map(r=>`<tr>${r.map((c,i)=>`<td>${i?esc(c):'<b>'+esc(c)+'</b>'}</td>`).join('')}</tr>`).join('');$('#polCode').innerHTML=codeBlock(d.code,'Examples')}
+$('#polT').addEventListener('click',e=>{const b=e.target.closest('button');if(b)polShow(b.dataset.k)});polShow('iam');
+
+}
+</script>
+</body></html>
