@@ -32,209 +32,323 @@ If you like what I do, maybe consider buying me a coffee/tea 🥺👉👈
 
 ---
 
-## 👩‍💻 About Me
+## 👨‍💻 About Me
 
-I’m a **Senior Java Backend Engineer / Tech Lead** with **11+ years of experience** building **scalable, high-performance, and distributed systems** across **Banking, Healthcare, FinTech, and Enterprise platforms**.
+Senior Java Backend Engineer & Tech Lead with **11+ years of experience**
+building scalable distributed systems and enterprise microservices.
 
-I specialize in:
+## 🎯 Core Expertise
 
-- **Java, Spring Boot, Microservices**
-- **Apache Kafka & Event-Driven Architecture**
-- **AWS Cloud & Distributed Systems**
-- **System Design (HLD/LLD)**
-- **High-throughput, low-latency backend systems**
+- ⚙️ **Backend Engineering:** Java, Spring Boot, Microservices
+- 📨 **Distributed Systems:** Kafka, Redis, Event-Driven Architecture
+- ☁️ **Cloud & DevOps:** AWS, Docker, Kubernetes
+- 🧩 **Architecture:** System Design, Design Patterns, Clean Architecture
+- ⚡ **Performance:** Concurrency, Caching, JVM Optimization
+- 📊 **Observability:** Prometheus, Grafana, OpenTelemetry
+- 🤖 **Currently Exploring:** Spring AI, OpenAI APIs, RAG
 
-I focus on writing **clean, maintainable, production-grade code** and designing systems that scale reliably under real-world load.
+💡 I specialize in designing **scalable distributed systems**, event-driven
+architectures, and high-performance backend services with a strong focus on
+reliability, maintainability, and clean architecture.
 
-💡 Currently exploring **Spring AI, RAG, and AI Agents** through personal projects.
-
----
-
-## 🛠 Tech Stack & Skills
-
-### 🔹 Languages
-
-[![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://temptation4.github.io/java.html)
-[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://temptation4.github.io/python.html)
-[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://temptation4.github.io/javascript.html)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://temptation4.github.io/typescript.html)
-[![SQL](https://img.shields.io/badge/SQL-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://temptation4.github.io/sql.html)
-
-### 🔹 Backend & Frameworks
-
-[![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=spring&logoColor=white)](https://temptation4.github.io/spring.html)
-[![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)](https://temptation4.github.io/spring-security.html)
-[![Spring Data JPA](https://img.shields.io/badge/Spring_Data_JPA-6DB33F?style=for-the-badge&logo=spring&logoColor=white)](https://temptation4.github.io/spring-data.html)
-[![Hibernate](https://img.shields.io/badge/Hibernate-59666C?style=for-the-badge&logo=hibernate&logoColor=white)](https://temptation4.github.io/hibernate.html)
-[![REST API](https://img.shields.io/badge/REST_API-005571?style=for-the-badge)](https://temptation4.github.io/rest-api.html)
-[![Microservices](https://img.shields.io/badge/Microservices-Architecture-blue?style=for-the-badge)](https://temptation4.github.io/microservices.html)
-
-### 🔹 Messaging & Streaming
-
-[![Kafka](https://img.shields.io/badge/Apache_Kafka-231F20?style=for-the-badge&logo=apachekafka&logoColor=white)](https://temptation4.github.io/kafka.html)
-[![Kafka Streams](https://img.shields.io/badge/Kafka_Streams-Event_Streaming-black?style=for-the-badge)](https://temptation4.github.io/kafka-streams.html)
-[![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?style=for-the-badge&logo=rabbitmq&logoColor=white)](https://temptation4.github.io/rabbitmq.html)
-
-### 🔹 Cloud & DevOps
-
-[![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonaws&logoColor=white)](https://temptation4.github.io/aws.html)
-[![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://temptation4.github.io/docker.html)
-[![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)](https://temptation4.github.io/kubernetes.html)
-[![Jenkins](https://img.shields.io/badge/Jenkins-D24939?style=for-the-badge&logo=jenkins&logoColor=white)](https://temptation4.github.io/jenkins.html)
-[![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](https://temptation4.github.io/github-actions.html)
-
-### 🔹 Databases & Caching
-
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](https://temptation4.github.io/postgresql.html)
-[![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://temptation4.github.io/mysql.html)
-[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://temptation4.github.io/mongodb.html)
-[![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://temptation4.github.io/redis.html)
-[![DynamoDB](https://img.shields.io/badge/DynamoDB-4053D6?style=for-the-badge&logo=amazondynamodb&logoColor=white)](https://temptation4.github.io/dynamodb.html)
-
-### 🔹 Frontend (Working Knowledge)
-
-[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://temptation4.github.io/react.html)
-[![Angular](https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white)](https://temptation4.github.io/angular.html)
-[![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](https://temptation4.github.io/html.html)
-[![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](https://temptation4.github.io/css.html)
-
-### 🔹 Tools & Platforms
-
-[![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)](https://temptation4.github.io/git.html)
-[![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)](https://temptation4.github.io/maven.html)
-[![Gradle](https://img.shields.io/badge/Gradle-02303A?style=for-the-badge&logo=gradle&logoColor=white)](https://temptation4.github.io/gradle.html)
-[![Postman](https://img.shields.io/badge/Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white)](https://temptation4.github.io/postman.html)
-[![IntelliJ](https://img.shields.io/badge/IntelliJ_IDEA-000000?style=for-the-badge&logo=intellijidea&logoColor=white)](https://temptation4.github.io/intellij.html)
+👉 <sub><b>Tip:</b> Click the linked badges below to explore related documentation and projects.</sub>
 
 ---
 
-## 🤖 AI & Emerging Tech (Exploring)
+## ☕ Languages
 
-- **Spring AI**
-- **Retrieval-Augmented Generation (RAG)**
-- **AI Agents & LLM-powered backend systems**
-- **Vector Databases & Embeddings**
+<p>
+  <a href="https://github.com/temptation4/java-features/wiki/Java-Evolution">
+    <img src="https://img.shields.io/badge/Java-Expert-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white&labelColor=ED8B00&color=556B2F"
+         alt="Java Expert Badge"/>
+  </a>
+  <img src="https://img.shields.io/badge/Python-Basic-3776AB?style=for-the-badge&logo=python&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Go-Learning-00ADD8?style=for-the-badge&logo=go&logoColor=white"/>
+</p>
 
----
+## 🌱 Spring Ecosystem
 
-## 📌 Featured Projects
-
-### 💳 Payment Kafka Ledger
-🔗 https://github.com/temptation4/payment-kafka-ledger  
-Event-driven payment ledger using **Kafka exactly-once semantics**, idempotent consumers, and transactional outbox pattern.
-
-**Tech:** Java, Spring Boot, Kafka, PostgreSQL, Docker
-
----
-
-### 🔁 Idempotent API System Design
-🔗 https://github.com/temptation4/idempotent-api-system-design  
-Design and implementation of **idempotent APIs** for payment systems handling retries and duplicate requests safely.
-
-**Tech:** Spring Boot, Redis, PostgreSQL, System Design
-
----
-
-### ⚡ Kafka Exactly-Once Demo
-🔗 https://github.com/temptation4/kafka-exactly-once-demo  
-Hands-on demonstration of **Kafka EOS** with transactional producers and consumers.
-
-**Tech:** Kafka, Spring Boot, Java
-
----
-
-### 🔐 Distributed Lock using Redis
-🔗 https://github.com/temptation4/distributed-lock-redis-demo  
-Distributed locking implementation using **Redis & Redisson** for microservices coordination.
-
-**Tech:** Spring Boot, Redis, Redisson
-
----
-
-### 🧠 Mark – AI Help Desk UI
-🔗 https://github.com/temptation4/mark-help-desk-ui  
-Animated **3D robot help desk UI** built with React + Three.js featuring **Chat, Troubleshoot, and Interview AI agents**.
-
-**Tech:** React, Three.js, TypeScript, AI Agents
-
----
-
-### 🔄 Saga Choreography (Distributed Transactions)
-🔗 https://github.com/temptation4/Saga-Choreography  
-**Choreography-based Saga pattern** using Kafka for distributed transaction management.
-
-**Tech:** Spring Boot, Kafka, Microservices
-
----
-
-### ☁️ Employee Management System – AWS Guide
-
-🔗 https://github.com/temptation4/employee-management-aws-guide
-
-A **complete end-to-end AWS deployment guide** for a Spring Boot Employee Management System covering:
-
-- EC2, RDS, S3
-- EKS (Kubernetes on AWS)
-- IAM, Security Groups
-- JWT Authentication
-- Dockerized deployment
-
-**Tech:** Spring Boot, AWS, Docker, Kubernetes, PostgreSQL
-
-<p align="center">
-  <a href="https://github.com/temptation4/employee-management-aws-guide" target="_blank">
-    <img src="https://img.shields.io/badge/AWS%20Guide-Animated%20Badge-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white" alt="AWS Guide Animated Badge" />
+<p>
+  <a href="https://github.com/temptation4/-spring-interview-lab/blob/main/spring-interview-lab/README.md">
+    <img src="https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white"/>
+  </a>
+  <a href="https://github.com/temptation4/-spring-interview-lab/blob/main/spring-interview-lab/docs/01-Spring-Core-README.md">
+    <img src="https://img.shields.io/badge/Spring_Core-6DB33F?style=for-the-badge"/>
+  </a>
+  <a href="https://github.com/temptation4/-spring-interview-lab/blob/main/spring-interview-lab/docs/02-Spring-MVC-README.md">
+    <img src="https://img.shields.io/badge/Spring_MVC-6DB33F?style=for-the-badge"/>
+  </a>
+  <a href="https://github.com/temptation4/-spring-interview-lab/blob/main/spring-interview-lab/docs/03-Spring-JPA-README.md">
+    <img src="https://img.shields.io/badge/Spring_Data_JPA-6DB33F?style=for-the-badge"/>
+  </a>
+  <a href="https://github.com/temptation4/spring-security-demo-in-details/blob/main/README.md">
+    <img src="https://img.shields.io/badge/Spring_Security-6DB33F?style=for-the-badge"/>
+  </a>
+  <a href="https://github.com/temptation4/-spring-interview-lab/blob/main/spring-interview-lab/docs/07-Spring-Cloud-README.md">
+    <img src="https://img.shields.io/badge/Spring_Cloud-6DB33F?style=for-the-badge"/>
+  </a>
+  <a href="https://github.com/temptation4/blocking-vs-nonblocking-demo">
+    <img src="https://img.shields.io/badge/WebFlux-6DB33F?style=for-the-badge"/>
   </a>
 </p>
 
----
+## ⚡ Backend & Architecture
 
-## 🏗 System Design Focus Areas
+<p>
+  <a href="https://github.com/temptation4/springboot-microservices">
+    <img src="https://img.shields.io/badge/Microservices-FF9800?style=for-the-badge"/>
+  </a>
+  <img src="https://img.shields.io/badge/Distributed_Systems-512DA8?style=for-the-badge"/>
+  <a href="https://github.com/temptation4/Saga-Choreography">
+    <img src="https://img.shields.io/badge/Event--Driven_Architecture-009688?style=for-the-badge"/>
+  </a>
+  <img src="https://img.shields.io/badge/System_Design-4CAF50?style=for-the-badge"/>
+  <a href="https://github.com/temptation4/springboot-user-api">
+    <img src="https://img.shields.io/badge/REST_APIs-00599C?style=for-the-badge"/>
+  </a>
+  <img src="https://img.shields.io/badge/Reactive_Programming-2196F3?style=for-the-badge"/>
+</p>
 
-- Event-Driven Architecture
-- Distributed Transactions (Saga, Outbox)
-- Idempotency & Exactly-Once Processing
-- High Availability & Fault Tolerance
-- Scalable Microservices Design
-- API Design & Rate Limiting
+## 📨 Messaging & Event Streaming
 
----
+<p>
+  <a href="https://medium.com/@neelhuma/apache-kafka-is-an-open-source-distributed-event-streaming-platform-designed-for-high-throughput-922f04e642df">
+    <img src="https://img.shields.io/badge/Apache_Kafka-231F20?style=for-the-badge&logo=apachekafka&logoColor=white"/>
+  </a>
+  <img src="https://img.shields.io/badge/RabbitMQ-FF6600?style=for-the-badge&logo=rabbitmq&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Amazon_SQS-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Amazon_SNS-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Spring_Batch-6DB33F?style=for-the-badge&logo=spring&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Elasticsearch-005571?style=for-the-badge&logo=elasticsearch&logoColor=white"/>
+</p>
 
-## 📚 Currently Learning / Exploring
+## 🗄️ Databases
 
-- Advanced Kafka internals
-- Spring AI & RAG pipelines
-- AI Agents for backend automation
-- Cloud-native architectures on AWS
+<p>
+  <a href="https://github.com/temptation4/springboot-user-api">
+    <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white"/>
+  </a>
+  <img src="https://img.shields.io/badge/Oracle_Database-F80000?style=for-the-badge&logo=oracle&logoColor=white"/>
+  <img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white"/>
+</p>
 
----
+## ⚡ Caching
 
-## 📫 Connect With Me
+<p>
+  <a href="https://temptation4.github.io/Redis-demo/caching-animated.html">
+    <img src="https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white"/>
+  </a>
+  <a href="https://temptation4.github.io/Redis-demo/caching-animated.html">
+    <img src="https://img.shields.io/badge/Caching_Guide-Animated-FF4D6D?style=for-the-badge&logo=googlechrome&logoColor=white"/>
+  </a>
+  <a href="https://github.com/temptation4/Redis-demo">
+    <img src="https://img.shields.io/badge/Redis_Demo-Code-181717?style=for-the-badge&logo=github&logoColor=white"/>
+  </a>
+</p>
 
-- 💼 LinkedIn: https://www.linkedin.com/in/neelu-sahai-6367681b/
-- 🧩 LeetCode: https://leetcode.com/u/neelhuma/
-- 💻 GitHub: https://github.com/temptation4
+## ☁️ Cloud & DevOps
 
----
+<p>
+  <a href="https://github.com/temptation4/pringboot-s3-file-upload/blob/main/README.md">
+    <img src="https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonaws&logoColor=white"
+         alt="AWS Badge"/>
+  </a>
+  <a href="https://temptation4.github.io/temptation4/aws-animated.html">
+    <img src="https://img.shields.io/badge/AWS_Guide-Animated-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white"/>
+  </a>
+  <a href="https://temptation4.github.io/temptation4/docker-animated.html">
+    <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white"/>
+  </a>
+  <a href="https://temptation4.github.io/temptation4/kubernetes-animated.html">
+    <img src="https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white"/>
+  </a>
+  <img src="https://img.shields.io/badge/Jenkins-D24939?style=for-the-badge&logo=jenkins&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white"/>
+</p>
+
+## 🚀 Performance & Concurrency
+
+<p>
+  <a href="https://medium.com/@neelhuma/without-multitasking-828e39af580e">
+    <img src="https://img.shields.io/badge/Multithreading-00618A?style=for-the-badge"/>
+  </a>
+  <a href="https://medium.com/@neelhuma/concurrency-vs-parallelism-youre-probably-conflating-them-d9e6a37e5dce">
+    <img src="https://img.shields.io/badge/Concurrency-6E6E6E?style=for-the-badge"/>
+  </a>
+  <a href="https://github.com/temptation4/Java-threadpool-examples/tree/main/src">
+    <img src="https://img.shields.io/badge/Executor_Framework-3F51B5?style=for-the-badge"/>
+  </a>
+  <a href="https://github.com/temptation4/Java-threadpool-examples/wiki">
+    <img src="https://img.shields.io/badge/Fork%2FJoin_Framework-7B1FA2?style=for-the-badge"
+         alt="ForkJoinPool-"/>
+  </a>
+  <a href="https://medium.com/@neelhuma/java-heap-memory-garbage-collection-0466bd7f432f">
+    <img src="https://img.shields.io/badge/JVM_Performance-795548?style=for-the-badge"/>
+  </a>
+</p>
+
+## 🧩 Computer Science Fundamentals
+
+<p>
+  <a href="https://github.com/temptation4/java-design-patterns">
+    <img src="https://img.shields.io/badge/Design_Patterns-1976D2?style=for-the-badge"/>
+  </a>
+  <img src="https://img.shields.io/badge/SOLID-1565C0?style=for-the-badge"/>
+  <a href="https://github.com/temptation4/Problem-solving/tree/main">
+    <img src="https://img.shields.io/badge/Problem_Solving-0D47A1?style=for-the-badge"/>
+  </a>
+  <img src="https://img.shields.io/badge/Object_Oriented_Programming-3949AB?style=for-the-badge"/>
+</p>
+
+## 📊 Observability
+
+<p>
+  <a href="https://github.com/temptation4/stock-analytics">
+    <img src="https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white"/>
+  </a>
+  <a href="https://github.com/temptation4/stock-analytics">
+    <img src="https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white"/>
+  </a>
+  <img src="https://img.shields.io/badge/OpenTelemetry-000000?style=for-the-badge&logo=opentelemetry&logoColor=white"/>
+</p>
+
+## 🤖 AI & GenAI (Currently Learning)
+
+<p>
+  <a href="https://github.com/temptation4/Spring-AI-Chat-Demo">
+     <img src="https://img.shields.io/badge/Spring_AI-6DB33F?style=for-the-badge&logo=spring&logoColor=white"/>
+  </a>
+  <img src="https://img.shields.io/badge/OpenAI_API-412991?style=for-the-badge&logo=openai&logoColor=white"/>
+  <img src="https://img.shields.io/badge/LLMs-8E44AD?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/RAG-009688?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/Prompt_Engineering-673AB7?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/LangChain4j-2E7D32?style=for-the-badge"/>
+</p>
+
+## 🧪 Testing & Tooling
+
+<p>
+  <img src="https://img.shields.io/badge/JUnit5-25A162?style=for-the-badge&logo=junit5&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Mockito-78A641?style=for-the-badge&logo=mockito&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Lombok-BC4521?style=for-the-badge&logo=lombok&logoColor=white"/>
+</p>
+
+## 🧠 Data Structures & Algorithms
+
+<p>
+  <a href="https://github.com/temptation4/Graph-Guide/discussions/1">
+    <img src="https://img.shields.io/badge/🔗%20Graph-8E44AD?style=for-the-badge&labelColor=8E44AD&color=8E44AD"/>
+  </a>
+  <a href="https://github.com/temptation4/Tree-Interview-prep">
+    <img src="https://img.shields.io/badge/🌲%20Tree-65B837?style=for-the-badge&labelColor=65B837&color=65B837"/>
+  </a>
+  <a href="https://github.com/temptation4/LinkedList">
+    <img src="https://img.shields.io/badge/🔗%20Linked_List-009688?style=for-the-badge&labelColor=009688&color=009688"/>
+  </a>
+  <img src="https://img.shields.io/badge/f(x)%20Algorithms-1565C0?style=for-the-badge&labelColor=1565C0&color=1565C0"/>
+  <a href="https://github.com/temptation4/Problem-solving/tree/main">
+    <img src="https://img.shields.io/badge/🎯%20Problem_Solving-0D47A1?style=for-the-badge&labelColor=0D47A1&color=0D47A1"/>
+  </a>
+</p>
 
 ## 📊 GitHub Stats
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=temptation4&show_icons=true&theme=tokyonight" alt="GitHub Stats" />
-  <br/>
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=temptation4&theme=tokyonight" alt="GitHub Streak" />
+  <a href="https://github.com/temptation4?tab=repositories" target="_blank">
+    <img src="https://github-readme-stats-eight-theta.vercel.app/api?username=temptation4&show_icons=true&theme=tokyonight&include_all_commits=true&count_private=true&cache_seconds=1800"
+         width="47%" />
+    <img src="https://github-readme-streak-stats.herokuapp.com?user=temptation4&theme=tokyonight&date_format=M%20j%5B%2C%20Y%5D"
+         width="47%" />
+    <img src="https://github-readme-stats-eight-theta.vercel.app/api/top-langs/?username=temptation4&layout=compact&theme=tokyonight&cache_seconds=1800"
+         width="47%" />
+  </a>
 </p>
 
----
+## 💡 Soft Skills
 
-## ☕ Support My Work
+<p>
+  <img src="https://img.shields.io/badge/Problem_Solving-6A1B9A?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/Innovative-7B1FA2?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/Leadership-9C27B0?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/Mentoring-AB47BC?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/Team_Collaboration-8E44AD?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/Communication-5E35B1?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/Continuous_Learning-673AB7?style=for-the-badge"/>
+</p>
 
-If you find my projects helpful, consider supporting me:
+## 🔗 Connect With Me
 
-<a href="https://www.buymeacoffee.com/neelusahai" target="_blank">
-  <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="60" width="217" />
-</a>
+<p align="left">
+  <a href="https://www.linkedin.com/in/neelu-sahai-6367681b/" target="_blank">
+    <img src="https://img.shields.io/badge/LinkedIn-blue?style=for-the-badge&logo=linkedin&logoColor=white" />
+  </a>
+  <a href="mailto:neelhuma@gmail.com" target="_blank">
+    <img src="https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white" />
+  </a>
+  <a href="https://leetcode.com/u/neelhuma/" target="_blank">
+    <img src="https://img.shields.io/badge/LeetCode-FFA116?style=for-the-badge&logo=leetcode&logoColor=black" />
+  </a>
+</p>
 
----
+## 🚀 Featured Projects
 
-⭐ *Open to Senior Backend / Tech Lead roles*
+<table>
+  <tr>
+    <th align="left">Project</th>
+    <th align="left">What it demonstrates</th>
+    <th align="left">Technologies</th>
+  </tr>
+
+  <tr>
+    <td>
+      📨
+      <a href="https://github.com/temptation4?tab=repositories&q=kafka">
+        <b>Kafka Reliability & Patterns</b>
+      </a>
+    </td>
+    <td>
+      Kafka transactions, reliability, consumer groups, retry/DLQ and event-driven patterns
+    </td>
+    <td>Java, Spring Boot, Kafka</td>
+  </tr>
+
+  <tr>
+    <td>
+      ☁️
+      <a href="https://github.com/temptation4/pringboot-s3-file-upload">
+        <b>AWS Spring Boot</b>
+      </a>
+    </td>
+    <td>
+      EC2, S3, IAM, RDS and Spring Boot cloud deployment
+    </td>
+    <td>Java, Spring Boot, AWS</td>
+  </tr>
+
+  <tr>
+    <td>
+      🧩
+      <a href="https://github.com/temptation4/Saga-Choreography">
+        <b>System Design</b>
+      </a>
+    </td>
+    <td>
+      Distributed systems, microservices, scalability and architecture
+    </td>
+    <td>Microservices, Kafka, Redis</td>
+  </tr>
+
+  <tr>
+    <td>
+      🧠
+      <a href="https://github.com/temptation4/Problem-solving">
+        <b>DSA & Problem Solving</b>
+      </a>
+    </td>
+    <td>
+      Interview-focused algorithms and data structures
+    </td>
+    <td>Java</td>
+  </tr>
+</table>
