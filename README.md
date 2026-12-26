@@ -26,5 +26,5 @@ Senior backend engineer with 11+ years building scalable, high-performance syste
 ## Connect
 
 - [LinkedIn](https://www.linkedin.com/in/neelu-sahai-6367681b/)
-- [LeetCode](https://leetcode.com/u/NeeluSahai/)
+- [LeetCode](https://leetcode.com/u/neelhuma/)
 - [GitHub](https://github.com/temptation4)
